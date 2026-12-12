@@ -48,7 +48,7 @@ theorem bounded_witness (f : CNF) : Sat f ↔
 theorem to_certificates {L : Lang} (g : Uniform L) : Certificates L := by
   obtain ⟨f,h,k⟩ := g
   have v : Fast vertices := (const []).push (input.join.liftMap input.fst)
-  obtain ⟨_,p,_,b,z⟩ := v.comp h
+  obtain ⟨_,_,p,_,b,z⟩ := v.comp h
   refine ⟨_,_,verify_fast.comp ((h.comp input.fst).pair input.snd),
     b.sub (.add (.num 1) (.mul (.num 2) .var)),fun x => ?_⟩
   rw [k]

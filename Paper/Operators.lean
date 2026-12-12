@@ -1,4 +1,4 @@
-import Paper.Programs
+import Paper.Certified
 namespace BitModel
 open QP
 set_option autoImplicit false
@@ -42,16 +42,17 @@ theorem fields_bound (l : Bits) : sizeOf (fields l) ≤ sizeOf l := by
   | case5 b l x xs h u => rw [h] at u; simp [fields,h] at *; omega
 
 namespace Fast
+variable [Physical.Wire X] [Physical.Wire A] [Physical.Wire B]
 theorem fst {f : X → A × B} (h : Fast f) : Fast (fun x => (f x).1) :=
-  (Fast.op (@Atom.first A B) .var (by rintro ⟨a,b⟩; simp <;> omega)).comp h
+  (Fast.op (@Atom.first A B) Physical.Real.fst .var (by rintro ⟨a,b⟩; simp <;> omega)).comp h
 theorem snd {f : X → A × B} (h : Fast f) : Fast (fun x => (f x).2) :=
-  (Fast.op (@Atom.second A B) .var (by rintro ⟨a,b⟩; simp <;> omega)).comp h
+  (Fast.op (@Atom.second A B) Physical.Real.snd .var (by rintro ⟨a,b⟩; simp <;> omega)).comp h
 theorem branch {p : X → Bool} {f g : X → A} (hp : Fast p) (hf : Fast f) (hg : Fast g) :
     Fast (fun x => if p x then f x else g x) :=
-  (Fast.op (@Atom.cond A) .var (by rintro ⟨b,u,v⟩;cases b <;> simp <;> omega)).comp (hp.pair (hf.pair hg))
+  (Fast.op (@Atom.cond A) Physical.Real.cond .var (by rintro ⟨b,u,v⟩;cases b <;> simp <;> omega)).comp (hp.pair (hf.pair hg))
 theorem eq [DecidableEq A] {f g : X → A} (hf : Fast f) (hg : Fast g) :
     Fast (fun x => decide (f x = g x)) :=
-  (Fast.op (@Atom.eq A _) (.num 1) (fun _ => Nat.le_of_eq (bit_size _))).comp (hf.pair hg)
+  (Fast.op (@Atom.eq A _) Physical.Real.eq (.num 1) (fun _ => Nat.le_of_eq (bit_size _))).comp (hf.pair hg)
 theorem flip {f : X → Bool} (h : Fast f) : Fast (fun x => !f x) := by
   simpa using h.branch (const false) (const true)
 theorem andB {f g : X → Bool} (hf : Fast f) (hg : Fast g) : Fast (fun x => f x && g x) := by
@@ -63,46 +64,46 @@ theorem orB {f g : X → Bool} (hf : Fast f) (hg : Fast g) : Fast (fun x => f x 
     funext x; cases f x <;> rfl
   rw [e]; exact hf.branch (const true) hg
 theorem plus {f g : X → Nat} (hf : Fast f) (hg : Fast g) : Fast (fun x => f x+g x) :=
-  (Fast.op .plus .var (by rintro ⟨a,b⟩;simp <;> omega)).comp (hf.pair hg)
+  (Fast.op .plus Physical.Real.plus .var (by rintro ⟨a,b⟩;simp <;> omega)).comp (hf.pair hg)
 theorem minus {f g : X → Nat} (hf : Fast f) (hg : Fast g) : Fast (fun x => f x-g x) :=
-  (Fast.op .minus .var (by rintro ⟨a,b⟩;simp <;> omega)).comp (hf.pair hg)
+  (Fast.op .minus Physical.Real.minus .var (by rintro ⟨a,b⟩;simp <;> omega)).comp (hf.pair hg)
 theorem mul {f g : X → Nat} (hf : Fast f) (hg : Fast g) : Fast (fun x => f x*g x) :=
-  (Fast.op .mul (.mul .var .var) (by rintro ⟨a,b⟩;simp;apply Nat.mul_le_mul <;> omega)).comp (hf.pair hg)
+  (Fast.op .mul Physical.Real.mul (.mul .var .var) (by rintro ⟨a,b⟩;simp;apply Nat.mul_le_mul <;> omega)).comp (hf.pair hg)
 theorem upto {f : X → Nat} (hf : Fast f) : Fast (fun x => List.range (f x)) :=
-  (Fast.op .upto (.mul (.add .var (.num 1)) (.add .var (.num 1))) range_bound).comp hf
+  (Fast.op .upto Physical.Real.upto (.mul (.add .var (.num 1)) (.add .var (.num 1))) range_bound).comp hf
 theorem len {f : X → List A} (hf : Fast f) : Fast (fun x => (f x).length) :=
-  (Fast.op (@Atom.size A) .var len_bound).comp hf
+  (Fast.op (@Atom.size A) Physical.Real.length .var len_bound).comp hf
 theorem cat {f g : X → List A} (hf : Fast f) (hg : Fast g) : Fast (fun x => f x++g x) :=
-  (Fast.op (@Atom.cat A) .var (by rintro ⟨a,b⟩;have := cat_bound a b;simp <;> omega)).comp (hf.pair hg)
+  (Fast.op (@Atom.cat A) Physical.Real.cat .var (by rintro ⟨a,b⟩;have := cat_bound a b;simp <;> omega)).comp (hf.pair hg)
 theorem join {f : X → List (List A)} (hf : Fast f) : Fast (fun x => (f x).flatten) :=
-  (Fast.op (@Atom.join A) .var join_bound).comp hf
+  (Fast.op (@Atom.join A) Physical.Real.join .var join_bound).comp hf
 theorem push {f : X → A} {g : X → List A} (hf : Fast f) (hg : Fast g) :
     Fast (fun x => f x::g x) :=
-  (Fast.op (@Atom.push A) .var (by rintro ⟨a,b⟩;simp)).comp (hf.pair hg)
+  (Fast.op (@Atom.push A) Physical.Real.push .var (by rintro ⟨a,b⟩;simp)).comp (hf.pair hg)
 theorem one {f : X → A} (hf : Fast f) : Fast (fun x => [f x]) := hf.push (const [])
 theorem tail {f : X → List A} (hf : Fast f) : Fast (fun x => (f x).tail) :=
-  (Fast.op (@Atom.tail A) .var (by intro l;cases l <;>simp <;>omega)).comp hf
+  (Fast.op (@Atom.tail A) Physical.Real.tail .var (by intro l;cases l <;>simp <;>omega)).comp hf
 theorem get {f : X → List A} {i : X → Nat} {d : X → A} (hf : Fast f) (hi : Fast i) (hd : Fast d) :
     Fast (fun x => (f x).getD (i x) (d x)) := by
-  refine (Fast.op (@Atom.get A) .var ?_).comp (hf.pair (hi.pair hd))
+  refine (Fast.op (@Atom.get A) Physical.Real.get .var ?_).comp (hf.pair (hi.pair hd))
   rintro ⟨l,n,v⟩
   by_cases h : n < l.length
   · have := List.sizeOf_lt_of_mem (List.getElem_mem h)
     simp only [List.getD,List.getElem?_eq_getElem h,Option.getD_some,Prod.mk.sizeOf_spec] <;> omega
   · simp only [List.getD,List.getElem?_eq_none (Nat.le_of_not_gt h),Option.getD_none,Prod.mk.sizeOf_spec] <;> omega
 theorem nub [DecidableEq A] {f : X → List A} (hf : Fast f) : Fast (fun x => uniq (f x)) :=
-  (Fast.op (@Atom.nub A _) .var uniq_bound).comp hf
+  (Fast.op (@Atom.nub A _) Physical.Real.nub .var uniq_bound).comp hf
 theorem encode {f : X → List Bits} (hf : Fast f) : Fast (fun x => pack (f x)) :=
-  (Fast.op .pack (.add (.num 1) (.mul (.num 2) .var)) (by intro l;rw [bit_length];have := pack_bound l;omega)).comp hf
+  (Fast.op .pack Physical.Real.encode (.add (.num 1) (.mul (.num 2) .var)) (by intro l;rw [bit_length];have := pack_bound l;omega)).comp hf
 theorem splitBits {f : X → Bits} (hf : Fast f) : Fast (fun x => fields (f x)) :=
-  (Fast.op .fields .var fields_bound).comp hf
+  (Fast.op .fields Physical.Real.splitBits .var fields_bound).comp hf
 theorem mk {f : X → A} {g : X → List (Tree A)} (hf : Fast f) (hg : Fast g) :
     Fast (fun x => Tree.node (f x) (g x)) :=
-  (Fast.op (@Atom.mk A) .var (by rintro ⟨a,b⟩;simp)).comp (hf.pair hg)
+  (Fast.op (@Atom.mk A) Physical.Real.node .var (by rintro ⟨a,b⟩;simp)).comp (hf.pair hg)
 theorem val {f : X → Tree A} (hf : Fast f) : Fast (fun x => (f x).val) :=
-  (Fast.op (@Atom.val A) .var (by rintro ⟨a,b⟩;simp [Tree.val] <;> omega)).comp hf
+  (Fast.op (@Atom.val A) Physical.Real.val .var (by rintro ⟨a,b⟩;simp [Tree.val] <;> omega)).comp hf
 theorem kids {f : X → Tree A} (hf : Fast f) : Fast (fun x => (f x).kids) :=
-  (Fast.op (@Atom.kids A) .var (by rintro ⟨a,b⟩;simp [Tree.kids] <;> omega)).comp hf
+  (Fast.op (@Atom.kids A) Physical.Real.kids .var (by rintro ⟨a,b⟩;simp [Tree.kids] <;> omega)).comp hf
 
 theorem map {f : X → List A} {g : X → A → B} (hf : Fast f)
     (hg : Fast (fun z : X × A => g z.1 z.2)) : Fast (fun x => (f x).map (g x)) :=
@@ -145,7 +146,7 @@ end Fast
 end BitModel
 
 namespace BitModel.Fast
-variable {X A : Type} [SizeOf X] [SizeOf A]
+variable {X A : Type} [SizeOf X] [SizeOf A] [Physical.Wire X] [Physical.Wire A]
 theorem all {f : X → List A} {g : X → A → Bool} (hf : Fast f)
     (hg : Fast (fun z : X × A => g z.1 z.2)) : Fast (fun x => (f x).all (g x)) := by
   simpa only [List.all_map,Function.id_comp] using (hf.map (g:=g) hg).truth

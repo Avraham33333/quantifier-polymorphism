@@ -1,0 +1,72 @@
+structure ClassicalTM.Machine : Type 1
+number of parameters: 0
+fields:
+  ClassicalTM.Machine.Q : Type
+  ClassicalTM.Machine.I : Type
+  ClassicalTM.Machine.Γ : Type
+  ClassicalTM.Machine.states : Fintype self.Q
+  ClassicalTM.Machine.tapes : Fintype self.I
+  ClassicalTM.Machine.alphabet : Fintype self.Γ
+  ClassicalTM.Machine.main : self.I
+  ClassicalTM.Machine.aux : self.I
+  ClassicalTM.Machine.distinct : self.main ≠ self.aux
+  ClassicalTM.Machine.symbols : Option Bool → self.Γ
+  ClassicalTM.Machine.unique : Function.Injective self.symbols
+  ClassicalTM.Machine.beginQ : self.Q
+  ClassicalTM.Machine.halt : self.Q → Bool
+  ClassicalTM.Machine.accepts : self.Q → (self.I → self.Γ) → Bool
+  ClassicalTM.Machine.transition : self.Q → (self.I → self.Γ) → self.Q × (self.I → self.Γ) × (self.I → ClassicalTM.Move)
+constructor:
+  ClassicalTM.Machine.mk (Q I Γ : Type) (states : Fintype Q) (tapes : Fintype I) (alphabet : Fintype Γ) (main aux : I)
+    (distinct : main ≠ aux) (symbols : Option Bool → Γ) (unique : Function.Injective symbols) (beginQ : Q)
+    (halt : Q → Bool) (accepts : Q → (I → Γ) → Bool) (transition : Q → (I → Γ) → Q × (I → Γ) × (I → ClassicalTM.Move)) :
+    ClassicalTM.Machine
+def ClassicalTM.Machine.step : (M : ClassicalTM.Machine) → M.Config → M.Config :=
+fun M c =>
+  have a := M.action (c.1, M.observe c.2);
+  (a.1, fun i => (c.2 i).write (a.2.1 i) (a.2.2 i))
+def ClassicalTM.NP : BitModel.Lang → Prop :=
+fun L =>
+  ∃ M p q,
+    BitModel.Bound p ∧
+      BitModel.Bound q ∧
+        (∀ (x y : BitModel.Bits),
+            List.length y ≤ q (List.length x) → M.halt (M.run (M.initial x y) (p (List.length x))).1 = true) ∧
+          ∀ (x : BitModel.Bits),
+            L x ↔ ∃ y, List.length y ≤ q (List.length x) ∧ M.yes (M.run (M.initial x y) (p (List.length x)))
+def ClassicalTM.Computes : (BitModel.Bits → BitModel.Bits) → Prop :=
+fun f => ∃ M p, BitModel.Bound p ∧ ∀ (x : BitModel.Bits), M.output (M.run (M.initial x []) (p (List.length x))) (f x)
+ClassicalTM.theorem11 :
+  (∀ (w : QP.Word),
+      w ≠ [] →
+        (Verification.tests w → ClassicalTM.complete (BitModel.accepts w)) ∧
+          (¬Verification.tests w → ClassicalTM.P (BitModel.accepts w))) ∧
+    (∀ (w : QP.Word), Verification.tests w → 4 ≤ List.length w) ∧
+      Verification.tests [QP.Role.E, QP.Role.U, QP.Role.E, QP.Role.C] ∧
+        ∀ (R : BitModel.Lang),
+          (∀ (s : BitModel.Bits),
+              BitModel.oneEnd s → (R s ↔ BitModel.accepts [QP.Role.E, QP.Role.U, QP.Role.E, QP.Role.C] s)) →
+            ClassicalTM.hard R
+ClassicalTM.representations (w : QP.Word) (n : w ≠ []) :
+  ClassicalTM.Computes (BitModel.Graph.toGraph w) ∧
+    ClassicalTM.Computes (BitModel.Graph.toTree w) ∧
+      (∀ (s : BitModel.Bits),
+          BitModel.checked w s = true →
+            (BitModel.accepts w s ↔
+              (Verification.validity w).Holds
+                (BitModel.Graph.Vertex (BitModel.Graph.readRows (BitModel.Graph.toGraph w s))))) ∧
+        ∀ (z : BitModel.Graph.Table × BitModel.Bits),
+          BitModel.accepts w (BitModel.Graph.toTree w (BitModel.Graph.serialize z)) ↔
+            QP.Valid (BitModel.Graph.rel z.1) w z.2
+ClassicalTM.splitting_complete :
+  ClassicalTM.NP BitModel.splitLang ∧ ∀ (L : BitModel.Lang), ClassicalTM.NP L → ClassicalTM.Karp L BitModel.splitLang
+ClassicalTM.lengths_equivalent (L : BitModel.Lang) : ClassicalTM.NP L ↔ ClassicalTM.Exact L
+ClassicalTM.certificate_equivalence (L : BitModel.Lang) : ClassicalTM.NP L ↔ BitModel.Certificates L
+ClassicalTM.tape_reduction (w : QP.Word) (h : Verification.tests w) (m : BitModel.Tape.Machine) {p : ℕ → ℕ}
+  (b : BitModel.Bound p) :
+  ClassicalTM.Karp (fun x => ¬∃ a, BitModel.Tape.Run m x (p (List.length x) + 1) a) (BitModel.accepts w)
+ClassicalTM.outcomes (w : QP.Word) (h : Verification.tests w) :
+  (∃ x, BitModel.checked w x = true ∧ BitModel.accepts w x) ∧ ∃ x, BitModel.checked w x = true ∧ ¬BitModel.accepts w x
+ClassicalTM.promised_both :
+  (∃ x, BitModel.oneEnd x ∧ BitModel.accepts [QP.Role.E, QP.Role.U, QP.Role.E, QP.Role.C] x) ∧
+    ∃ x, BitModel.oneEnd x ∧ ¬BitModel.accepts [QP.Role.E, QP.Role.U, QP.Role.E, QP.Role.C] x

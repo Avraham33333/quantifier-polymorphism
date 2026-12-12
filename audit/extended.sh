@@ -9,6 +9,8 @@ if [[ -n "${PACKAGE_OVERRIDES:-}" ]]; then
 fi
 export LEAN_PATH="$("${cmd[@]}" env printenv LEAN_PATH)"
 lean audit/Revision.lean > "$out/Revision.log"
+lean audit/EndToEnd.lean > "$out/EndToEnd.log"
+lean audit/Hardware.lean | tee "$out/Hardware.log"
 lean audit/RunBinary.lean | tee "$out/RunBinary.log"
 python3 audit/prefix_cases.py | tee "$out/Prefix.txt"
 lean --run audit/Inspect.lean > "$out/deps.tsv"

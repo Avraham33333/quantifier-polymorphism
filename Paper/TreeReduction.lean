@@ -51,12 +51,12 @@ theorem rename_dead (w : Word) (t : TreeB) :
   | nil => rfl
   | cons c w ih => simp [deadEnds,rename,Tree.kids,List.map_map,Function.comp_def,ih]
 
-theorem pointwise {A B : Type} [SizeOf A] [SizeOf B] {f g : A → B}
+theorem pointwise {A B : Type} [Physical.Wire A] [Physical.Wire B] [SizeOf A] [SizeOf B] {f g : A → B}
     (h : Fast f) (e : ∀ x, f x=g x) : Fast g := funext e ▸ h
 theorem name_fast : Fast name := by
-  have K := Fast.op (@Atom.tag Bits) (.num 3) (by intro x;cases x <;>simp)
-  have U := Fast.op (@Atom.edgeData Bits) .var (by intro x;cases x <;>simp <;> omega)
-  have V := Fast.op (Atom.point ([] : Bits)) .var (by intro x;cases x <;>simp <;>omega)
+  have K := Fast.op (@Atom.tag Bits) Physical.Real.tag (.num 3) (by intro x;cases x <;>simp)
+  have U := Fast.op (@Atom.edgeData Bits) Physical.Real.edgeData .var (by intro x;cases x <;>simp <;> omega)
+  have V := Fast.op (Atom.point ([] : Bits)) (Physical.Real.point []) .var (by intro x;cases x <;>simp <;>omega)
   apply pointwise ((K.eq (const 0)).branch (const []) ((K.eq (const 1)).branch (const [false])
     ((K.eq (const 2)).branch ((const true).push U.encode) ((const false).push ((const false).push V)))))
   intro z;cases z <;> rfl
@@ -70,8 +70,8 @@ theorem insert_fast (p : Plan) : Fast (@Plan.insert LabelB p) := by
   | keep _ _ ih => exact input.val.mk (input.kids.liftMap ih)
   | skip _ _ ih => exact input.val.mk ih.one
 theorem gadget_fast (k : Kind) : Fast (@gadget Bits k) := by
-  have E : Fast (@edge Bits) := Fast.op .edge (.add (.num 1) .var) (fun _ => Nat.le_refl _)
-  have P : Fast (@pt Bits) := Fast.op .pt (.add (.num 1) .var) (fun _ => Nat.le_refl _)
+  have E : Fast (@edge Bits) := Fast.op .edge Physical.Real.edgeW (.add (.num 1) .var) (fun _ => Nat.le_refl _)
+  have P : Fast (@pt Bits) := Fast.op .pt Physical.Real.pointW (.add (.num 1) .var) (fun _ => Nat.le_refl _)
   have L : Fast (@leaf Bits) := P.mk (const [])
   have F : Fast (@forced Bits) := P.mk L.one
   have D : Fast (@direct Bits k) := by

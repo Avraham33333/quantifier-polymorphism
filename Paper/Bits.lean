@@ -113,7 +113,7 @@ theorem cones_fast (w : Word) (b : Bool) : Fast (@cones Bits b w) := by
       apply Fast.bind input.kids
       exact ih.comp input.snd
 
-variable {X : Type} [SizeOf X]
+variable {X : Type} [SizeOf X] [Physical.Wire X]
 theorem eval_fast (w : Word) (b : Bool) (t : X → BT) (p : X → Bits → Bool)
     (ht : Fast t) (hp : Fast (fun z : X × Bits => p z.1 z.2)) :
     Fast (fun x => test w b (t x) (p x)) := by
@@ -172,7 +172,7 @@ theorem filter_bound (p : Bits → Bool) (l : List Bits) : sizeOf (l.filter p) �
 
 theorem binary_upper (w : Word) : Certificates (negate (accepts w)) := by
   have f := (labels_fast w).comp (parse_fast w)
-  obtain ⟨_,p,_,b,h⟩ := f
+  obtain ⟨_,_,p,_,b,h⟩ := f
   have B := b.sub (Bound.add (.num 1) (.mul (.num 2) .var))
   have chk := ((checked_fast w).comp (input (A:=Bits × Bits)).fst).flip.orB
     (sep_fast w _ (fun z => candidate true (fields z.2)) ((parse_fast w).comp input.fst)

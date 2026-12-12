@@ -3,7 +3,7 @@ namespace BitModel.Tape
 open Fast QP
 set_option autoImplicit false
 
-variable {X : Type} [SizeOf X]
+variable {X : Type} [SizeOf X] [Physical.Wire X]
 theorem bound_fast {p} (h : Bound p) : Fast p := by
   induction h with
   | var => exact input

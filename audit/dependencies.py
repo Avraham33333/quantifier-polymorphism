@@ -55,13 +55,30 @@ scc=[s for s in components(g) if len(s)>1 or next(iter(s)) in g[next(iter(s))]]
 print('SCC',len(scc),Counter(k[n] for s in scc for n in s))
 print('Cycles with theorems',[(len(s),[n for n in s if k[n]=='thm'][:3]) for s in scc if any(k[n]=='thm' for n in s)][:14])
 names={e['declaration'] for e in csv.DictReader(open('audit/names.tsv'),delimiter='\t')}
-assert len(names)==493 and all(k[x]=='thm' for x in names)
+assert len(names)==686 and all(k[x]=='thm' for x in names)
 print('Named theorems in cycle',set.union(*scc)&names)
 
 assert not any(k[n]=='thm' for s in scc for n in s)
 assert not any(t in ('unsafe','partial') for t in k.values())
 assert set(n for n,t in k.items() if t=='axiom')=={'propext','Quot.sound','Classical.choice'}
+main='ClassicalTM.theorem11'
+closure=paths(g,main)
+assert 'DescriptiveComplexity.setSplitting_NP_complete' not in closure
+assert not any(n.startswith('DescriptiveComplexity.') for n in closure)
+print(main, len(closure), 'dependencies. No external complexity result in its proof.')
 for u,v in [
+ *((main,x) for x in ['Physical.finite_control','Physical.two_steps','Physical.Walk.sim','Physical.compute',
+    'Physical.decide','Physical.verifier','Physical.Poly.scan','Physical.spit_ok',
+    'ClassicalTM.clauses_of_NP','ClassicalTM.Spec.bounded','ClassicalTM.Machine.encode',
+    'ClassicalTM.Machine.decode','ClassicalTM.Machine.localFast','ClassicalTM.Machine.rowFast',
+    'BitModel.split_complete','BitModel.binary_upper','BitModel.split_reduce','QP.hard_tree','QP.Gadget.one_dead']),
+ ('ClassicalTM.representations','Physical.compute'),
+ ('ClassicalTM.representations','BitModel.Graph.validity_bits'),
+ ('ClassicalTM.splitting_complete','ClassicalTM.verifier_equivalence'),
+ ('ClassicalTM.lengths_equivalent','ClassicalTM.clauses_of_NP'),
+ ('ClassicalTM.lengths_equivalent','Physical.verifier'),
+ ('ClassicalTM.tape_reduction','BitModel.Tape.decode_run'),
+ ('ClassicalTM.tape_reduction','Physical.compute'),
  ('BitModel.binary_theorem','BitModel.Tape.cook'),
  ('BitModel.binary_theorem','BitModel.Tape.tableau_fast'),
  ('BitModel.binary_theorem','BitModel.binary_upper'),
@@ -79,4 +96,4 @@ for u,v in [
  ('Sharing.shared_formulas','Sharing.exact_syntax'),
  ('Deletion.delete_unused','FirstOrder.Language.BoundedFormula.realize_restrictFreeVar')]:
  print(' -> '.join(paths(g,u,v)))
-print('Checked',len(g),'reachable names from 496 results.')
+print('Checked',len(g),'reachable names from 689 results.')

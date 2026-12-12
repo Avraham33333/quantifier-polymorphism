@@ -9,7 +9,7 @@ set_option autoImplicit false
 The charge includes construction of intermediate data. -/
 theorem bit_time {f : Bits → Bits} (h : Fast f) :
     ∃ t p, Runs f t ∧ Bound p ∧ ∀ x, t x ≤ p x.length ∧ (f x).length ≤ p x.length := by
-  obtain ⟨t,p,e,b,g⟩ := h
+  obtain ⟨_,t,p,e,b,g⟩ := h
   refine ⟨t,_,e,b.sub (.add (.num 1) (.mul (.num 2) .var)),fun x => ?_⟩
   have k := g x
   rw [bit_length] at k

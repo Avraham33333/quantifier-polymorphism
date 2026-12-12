@@ -1,5 +1,5 @@
-Kinds Counter({'thm': 12733, 'def': 5888, 'ctor': 765, 'induct': 539, 'rec': 135, 'other': 4, 'axiom': 3, 'opaque': 2})
-Other ['Quot', 'Quot.mk', 'Quot.lift', 'Quot.ind', 'String.Internal.append', 'Lean.opaqueId']
+Kinds Counter({'thm': 13137, 'def': 6128, 'ctor': 790, 'induct': 549, 'rec': 141, 'other': 4, 'axiom': 3, 'opaque': 2})
+Other ['Quot', 'Quot.mk', 'Lean.opaqueId', 'Quot.lift', 'Quot.ind', 'String.Internal.append']
 Axioms ['propext', 'Quot.sound', 'Classical.choice']
 Verification.finalValues 7996 ['DescriptiveComplexity.setSplitting_NP_complete', 'Verification.transfer']
 Verification.machineBounds 13394 ['DescriptiveComplexity.mem_NP_iff_le_ntmAccept', 'DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept', 'DescriptiveComplexity.setSplitting_NP_complete', 'Verification.transfer']
@@ -10,9 +10,36 @@ QP.unary_boundary 1855 ['QP.Small.obstruction']
 Illustrations.intermediate 9925 ['intermediate_value_uIcc']
 Illustrations.extremes 9990 ['IsCompact.exists_isMaxOn', 'IsCompact.exists_isMinOn']
 ['Verification.finalValues', 'Verification.hardOnTrees', 'Verification.transfer', 'DescriptiveComplexity.setSplitting_NP_complete']
-SCC 536 Counter({'ctor': 765, 'induct': 536})
+SCC 546 Counter({'ctor': 790, 'induct': 546})
 Cycles with theorems []
 Named theorems in cycle set()
+ClassicalTM.theorem11 6255 dependencies. No external complexity result in its proof.
+ClassicalTM.theorem11 -> Physical.decide -> Physical.launch -> Physical.finite_control
+ClassicalTM.theorem11 -> Physical.decide -> Physical.launch -> Physical.Walk.sim -> Physical.two_steps
+ClassicalTM.theorem11 -> Physical.decide -> Physical.launch -> Physical.Walk.sim
+ClassicalTM.theorem11 -> ClassicalTM.universal -> Physical.compute
+ClassicalTM.theorem11 -> Physical.decide
+ClassicalTM.theorem11 -> ClassicalTM.member -> Physical.verifier
+ClassicalTM.theorem11 -> ClassicalTM.universal -> Physical.compute -> Physical.Poly.toBits -> Physical.Poly.traverse -> Physical.Poly.collect -> Physical.Poly.scan
+ClassicalTM.theorem11 -> Physical.decide -> Physical.Poly.fromBits -> Physical.Poly.flat -> Physical.spit_ok
+ClassicalTM.theorem11 -> ClassicalTM.universal -> ClassicalTM.clauses_of_NP
+ClassicalTM.theorem11 -> ClassicalTM.universal -> ClassicalTM.clauses_of_NP -> ClassicalTM.Spec.bounded
+ClassicalTM.theorem11 -> ClassicalTM.universal -> ClassicalTM.clauses_of_NP -> ClassicalTM.Machine.tableau_iff -> ClassicalTM.Machine.encode
+ClassicalTM.theorem11 -> ClassicalTM.universal -> ClassicalTM.clauses_of_NP -> ClassicalTM.Machine.tableau_iff -> ClassicalTM.Machine.decode
+ClassicalTM.theorem11 -> ClassicalTM.universal -> ClassicalTM.clauses_of_NP -> ClassicalTM.Machine.rowFast -> ClassicalTM.Machine.localFast
+ClassicalTM.theorem11 -> ClassicalTM.universal -> ClassicalTM.clauses_of_NP -> ClassicalTM.Machine.rowFast
+ClassicalTM.theorem11 -> BitModel.binary_theorem -> BitModel.transfer_binary -> BitModel.split_complete
+ClassicalTM.theorem11 -> BitModel.binary_theorem -> BitModel.binary_upper
+ClassicalTM.theorem11 -> BitModel.binary_theorem -> BitModel.split_reduce
+ClassicalTM.theorem11 -> BitModel.binary_theorem -> BitModel.split_reduce -> QP.hard_tree
+ClassicalTM.theorem11 -> BitModel.binary_theorem -> BitModel.one_reduction -> QP.Gadget.one_dead
+ClassicalTM.representations -> Physical.compute
+ClassicalTM.representations -> BitModel.Graph.tree_to_structure -> BitModel.Graph.vertex_meaning -> BitModel.Graph.validity_bits
+ClassicalTM.splitting_complete -> ClassicalTM.verifier_equivalence
+ClassicalTM.lengths_equivalent -> ClassicalTM.clauses_of_NP
+ClassicalTM.lengths_equivalent -> ClassicalTM.exact_member -> Physical.verifier
+ClassicalTM.tape_reduction -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.Tape.cook -> BitModel.Tape.decode_run
+ClassicalTM.tape_reduction -> ClassicalTM.many -> Physical.compute
 BitModel.binary_theorem -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.Tape.cook
 BitModel.binary_theorem -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.Tape.tableau_fast
 BitModel.binary_theorem -> BitModel.binary_upper
@@ -29,4 +56,4 @@ BitModel.Graph.tree_to_structure -> BitModel.Graph.vertex_meaning -> BitModel.Gr
 Sharing.shared_formulas -> Sharing.space_bound
 Sharing.shared_formulas -> Sharing.exact_syntax
 Deletion.delete_unused -> Deletion.values -> FirstOrder.Language.BoundedFormula.realize_restrictFreeVar
-Checked 20069 reachable names from 496 results.
+Checked 20754 reachable names from 689 results.

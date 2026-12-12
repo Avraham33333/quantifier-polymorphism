@@ -1,13 +1,13 @@
 # Quantifier Polymorphism over Mathematical Scopes
 
-**Lean companion for manuscript revision 9**  
+**Lean companion for manuscript revision 10**  
 *When Does a Change of Quantifiers Preserve Truth?* · Avraham Yair Negozio · 12 December 2026
 
-The companion formalizes ordered scopes and the preservation problem. It constructs a first-order separator, proves its least guaranteed support, and checks the algorithm that returns a marked tree on failure. For final-value predicates it classifies finite relational encodings, importing the Lean proof that Set Splitting is NP-complete. A separate proof on bit strings derives hardness from machine computations and verifies the reduction, the two upper bounds and the input conversions in a costed list language.
+The Lean proofs cover Lemma 4 through Theorem 13. For Theorem 11 start at [`ClassicalTM.theorem11`](Paper/Completeness.lean#L113). On binary inputs it proves the coNP-complete cases, the polynomial-time cases, the length-four threshold and hardness with a single dead end. Both the verifier and the reductions use polynomially many transitions of finite-control multitape Turing machines. The [expanded statements](audit/EndToEnd.lean) expose these quantifiers directly. The binary proof derives NP-completeness of Set Splitting from the verifier definition of NP. The older proof for finite relational structures uses the imported Set Splitting theorem.
 
 ## Verification record
 
-Lean 4.36.0 and Lean4Lean accepted 493 named project results in 45 proof modules. Three designated imported theorems were also checked. The proof terms reach 20,069 declarations, including constructors and recursors. The axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The [build](results/CleanBuild.log), [summary](results/Summary.txt), [dependency paths](results/Dependencies.txt), [fresh replay](results/Fresh.log) and [second checker](results/Closure.log) record the run. These checks concern the formal statements under their precise definitions. The paper-to-code comparison is internal.
+Lean 4.36.0 and Lean4Lean accepted 686 named project results in 61 project modules. Three designated imported theorems were also checked. The proof terms reach 20,754 declarations, including constructors and recursors. The axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The [build](results/CleanBuild.log), [summary](results/Summary.txt), [dependency paths](results/Dependencies.txt), [fresh replay](results/Fresh.log) and [second checker](results/Closure.log) record the run. These checks concern the formal statements under their precise definitions. The paper-to-code comparison is internal.
 
 ## Run the proofs
 
@@ -17,14 +17,32 @@ Run these commands at the repository root with elan and the pinned Lean 4.36.0 t
 lake build
 lake env lean Examples.lean
 lake env lean audit/Contract.lean
+lake env lean audit/EndToEnd.lean
 lake env lean audit/AllAxioms.lean
 ```
 
 Lake resolves the pinned dependencies on first use. If Mathlib is missing its build cache, run `lake exe cache get`. The full project needs Mathlib and the descriptive-complexity library described by [Senellart and Gnatenko](https://doi.org/10.48550/arXiv.2609.18261). The separate file `Standalone.lean` needs only the pinned Lean distribution. Run `lean Standalone.lean` to check its 215 theorems, including Proposition 10. The new proofs require the full project. The standalone file covers the same subset as in version 8.
 
-## The three additions in version 9
+## Theorem 11 in machine steps
 
-The earlier snapshot is [b5767c28](https://github.com/Avraham33333/quantifier-polymorphism/tree/b5767c28805dd215b96b554219100662a59603eb). Version 9 keeps all 32 previous proof modules byte-for-byte. The new work adds 13 modules. The correspondence review is internal. A separate mathematician has yet to assess it.
+The previous [v9 revision](https://github.com/Avraham33333/quantifier-polymorphism/tree/d422774c5d1221747cfe39cd70c8db893ea1523e) bounded deterministic list programs by structural costs. Version 10 proves machine bounds for every algorithm used in the binary classification and both conversions. The original 32 modules from [v8](https://github.com/Avraham33333/quantifier-polymorphism/tree/b5767c28805dd215b96b554219100662a59603eb) remain unchanged. This revision adds 193 named results.
+
+[Turing](Paper/Turing.lean) defines a finite state set, finite tape alphabet and a fixed finite set of two-way tapes, each with one head. A step reads the scanned symbols, writes one symbol per tape and moves each head by at most one cell. Halted configurations remain fixed. An input and its certificate begin on separate tapes, with all other cells blank. Output is the binary word at the main head followed by a blank. The clock is a polynomial in input bit length. [`Bound`](Paper/Programs.lean) builds these polynomials from the variable, natural constants, addition and multiplication.
+
+`ClassicalTM.NP` permits certificates of every length up to a polynomial bound, including zero. The verifier must halt on every such pair. `ClassicalTM.lengths_equivalent` proves that requiring a fixed polynomial certificate length gives the same class. A many-one reduction is a single total transducer preserving the yes/no answer. The final hardness quantifier ranges over every language whose complement has such a verifier, with arbitrary finite machine parameters. No time bound for an abstract list operation is a hypothesis.
+
+| Proof stage | Main declarations | Evidence |
+|---|---|---|
+| Computation on encoded values | `Physical.Poly`, `Physical.Real`, `BitModel.Fast` | [Stacks](Paper/Stacks.lean), [streams](Paper/Streams.lean), [scan](Paper/Scan.lean), [fields](Paper/Fields.lean), [encodings](Paper/Wires.lean), [list routines](Paper/ListMachine.lean) and [certificates](Paper/Certified.lean) give finite programs and time bounds over actual encodings. |
+| Finite control and simulation | `Physical.finite_control`, `two_steps`, `Walk.sim`, `launch` | [Control](Paper/Control.lean) and [simulation](Paper/Simulation.lean) convert a program to a three-tape machine. One instruction is simulated by two transitions. |
+| Upper bounds | `Physical.decide`, `Physical.verifier`, `ClassicalTM.member` | [Direct](Paper/Direct.lean) verifies the certificate convention. The machine for the easy cases halts on every binary string, including malformed input. |
+| Arbitrary verifiers | `Machine.tableau_iff`, `Spec.bounded`, `clauses_of_NP` | [Constraints](Paper/Constraints.lean), [tableau](Paper/TableMachine.lean) and [clause generation](Paper/PrintTable.lean) encode every run through the deadline. An accepting run gives a satisfying assignment and conversely. The clauses for different certificate lengths have separate selection bits. |
+| Final reductions | `ClassicalTM.splitting_complete`, `universal`, `theorem11` | [Completeness](Paper/Completeness.lean) proves the binary Set Splitting result and the classification. Verifier acceptance corresponds to **failure** of the implication, so validity receives the complement. |
+| Encodings and examples | `ClassicalTM.representations`, `outcomes`, `promised_both` | Both transducers run in polynomial time. Each hard word has well-formed yes and no instances. For EUEC both answers also occur with exactly one dead end. |
+
+The separately written machine statement checks are in [EndToEnd.lean](audit/EndToEnd.lean). The [dependency paths](results/Dependencies.txt) traverse the proofs of simulation, generation of clauses, both tableau directions, the binary reduction and the one-dead-end result. The binary classification has no reachable declaration in the DescriptiveComplexity namespace.
+
+### Related results
 
 | Paper claim | Start here | What to inspect |
 |---|---|---|
@@ -37,9 +55,7 @@ The earlier snapshot is [b5767c28](https://github.com/Avraham33333/quantifier-po
 
 For a nonempty word the root carries a dummy identifier. A node stores its incoming identifier, then one field for each child, recursively. Each bit in a field is escaped by a leading 1, and 0 ends the field. An identifier is a finite bit string. Prefixing a 1 and subtracting one gives a bijection with the nonnegative integers. The algorithm tests equality directly. Repeated identifiers at different parents share a bit in the final predicate. Repeated siblings, incomplete frames and extra data at the final depth are invalid. The parser checks canonical re-encoding as well as the sibling condition. With fixed depth, escape nesting has constant depth. The proof charges the actual encoded lengths, including delimiters.
 
-`BitModel.Runs` gives a first-order program model for deterministic transformations. A program is built using only the enumerated operations in [Programs](Paper/Programs.lean), composition, pairing and traversal of explicit lists. Intermediate data are ordinary finite trees and lists. Numbers used in the programs are unary. The input identifiers stay in binary. The bounded operations include structural comparisons, field scans, list concatenation, duplicate removal, unary arithmetic and fixed record constructors or selectors. They have a conservative cubic charge in the structural size of their arguments, plus output size. Traversal adds the charge for every call, including its context. There is no arbitrary function-call rule. A fixed constant can be built into the program, independently of the input.
-
-`Fast` requires a derivation in that calculus and a single polynomial bounding both charge and output. The operator proofs in [Operators](Paper/Operators.lean) and the traversal proof in [Programs](Paper/Programs.lean) establish the bounds compositionally. `bit_time` uses the exact size of a bit list to give a bound in its bit length. The primitive charges define the cost model. The project does not include a compiler with a proof of simulation of this calculus on Mathlib's FinTM2. No such compiler or capture theorem is an assumption of a Lean declaration.
+The structural charges of `BitModel.Runs` are retained as auxiliary bounds. In [Certified](Paper/Certified.lean), `Fast f` also requires a polynomially bounded implementation of `f` on serialized values. For instance, `Fast.op` requires an implementation as well as a size estimate. Composition and traversal propagate the implementation proof. [Simulation](Paper/Simulation.lean) derives machine time directly from the implementation.
 
 ### Membership, hardness and their relationship
 
@@ -49,11 +65,11 @@ For a nonempty word the root carries a dummy identifier. A node stores its incom
 
 [Uniform](Paper/Uniform.lean) proves polynomial cost for generating those clauses. [Clauses](Paper/Clauses.lean) implements a reduction using a common false vertex, opposite polarities and an edge for each clause. This includes an empty clause or an empty conjunction. [TreeReduction](Paper/TreeReduction.lean) serializes Set Splitting families and the tree gadgets. It preserves the one-dead-end promise on every output of the EUEC reduction.
 
-[Verifier](Paper/Verifier.lean) gives a common verifier formulation. For input x a fixed program emits clauses on named certificate bits. Membership means that some assignment satisfies all clauses. Every clocked tape language above has such a verifier. Every such verifier has a binary certificate of polynomial length and a deterministic checker of polynomial cost. The proof includes both membership and universal hardness for this same class, and also states hardness directly for every clocked machine. It makes no assumption equating all possible machine formalisms. Neither the definition of the binary classification nor its proof uses an unproved Set Splitting premise.
+[Verifier](Paper/Verifier.lean) connects clause generators with deterministic certificate checkers. The previous single-tape source is covered by `ClassicalTM.tape_source` and `ClassicalTM.tape_reduction`. The general proof starts with an arbitrary multitape verifier. `ClassicalTM.verifier_equivalence` and `ClassicalTM.certificate_equivalence` identify the clause and certificate formulations with multitape NP.
 
 ### Extra checks
 
-Run `bash audit/extended.sh` after `lake build` with Python 3.10 or newer and assertions enabled. The script checks the new statements, executes the binary examples, runs the finite Theorem 5 enumeration and traces references in compiled terms. The saved logs include both the finite regression results and the 73,707-case enumeration. Those test sets overlap. Their sizes should not be added.
+Run `bash audit/extended.sh` after `lake build` with Python 3.10 or newer and assertions enabled. It checks the [explicit statements](results/EndToEnd.log), exercises the [two-input framing routine](results/Hardware.log) on 3,969 ordered pairs, checks [2,047 binary strings](results/RunBinary.log), enumerates [73,707 prefix cases](results/Prefix.txt), and traces dependencies. The hardware test materializes the three tapes after each step. It proves that this evaluation gives exactly the formal run. These finite tests are separate from the mathematical proofs.
 
 ## Where to start
 
@@ -70,11 +86,11 @@ Run `bash audit/extended.sh` after `lake build` with Python 3.10 or newer and as
 | Proposition 9, p. 8 | QP.scenario_full | The replacement decision may depend on the original decision. |
 | Illustrations, pp. 7–9 | Illustrations.intermediate, extremes, Clustering.change_only_X | Both calculus claims and both sides of the clustering example with a fixed target. |
 | Proposition 10, pp. 9–10 | QP.Cost.returned, linear_witness, solve_cost | The returned bit reports failure. Reading the marked prefix set itself yields a separating predicate exactly on failure. |
-| Theorem 11, pp. 10–11, 13–14 | BitModel.binary_theorem, Verification.finalValues, machineBounds, tableMeaning, decoded_one | All fixed words, the two upper bounds, the hardness promise, minimum length and the EUEC restriction. |
+| Theorem 11, pp. 10–11, 13–14 | ClassicalTM.theorem11, representations, Verification.finalValues, machineBounds, tableMeaning, decoded_one | All fixed words, the two upper bounds, the hardness promise, minimum length and the EUEC restriction. |
 | Corollary 12, p. 12 | QP.positive, Game.negative, finite_boundary | Direct finite-frame proof without a complexity separation. |
 | Theorem 13, p. 15 | QP.constant_uniform, Small.obstruction, unary_boundary | Uniform upper bound for all scopes and a three-element binary-guard counterexample. |
 
-The project indexes all 493 explicitly named proof declarations, including auxiliary lemmas, by file and line in `audit/names.tsv`. The number counts named results in the proof modules. It excludes automatically generated declarations, the companion test scripts and imported results.
+The project indexes all 686 explicitly named proof declarations, including auxiliary lemmas, by file and line in `audit/names.tsv`. The number counts named results in the proof modules. It excludes automatically generated declarations, the companion test scripts and imported results.
 
 ## What the definitions mean
 
@@ -84,7 +100,7 @@ In `Paper/Guards.lean`, the guard at zero-based position n is an ordinary formul
 
 In `Paper/Cost.lean`, a transition handles a fixed-size record or one list cell. Each recursive call and traversal is charged. The model uses constant-time word operations on node and label identifiers, pointers, remaining depth, and Boolean fields. With N equal to word length plus nodes plus edges, the upward pass costs at most 9 × (nodes + edges), the downward pass at most 2 × (nodes + edges), and the final combination costs one transition. The bound of 12N includes producing the marked prefix tree. It assumes the explicit tree is already provided. It excludes parsing, machine-specific timing, and conversion to a list of separately copied complete paths.
 
-## Theorem 11 and its dependencies
+## The relational proof of Theorem 11
 
 `Verification.finalValues` uses the finite-structure definitions in [descriptive-complexity at 19bdd981](https://github.com/PierreSenellart/descriptive-complexity/tree/19bdd9812629150f53a5e6a3f918462e2c99a0a7). The proof imports the theorem `DescriptiveComplexity.setSplitting_NP_complete`. The axiom report and the empty-environment replay explicitly include that theorem.
 
@@ -119,7 +135,7 @@ For the second kernel, run `bash audit/second.sh`. This downloads [Lean4Lean at 
 bash audit/run.sh --fresh --second /absolute/path/to/checker/.lake/build/bin
 ```
 
-The audit uses one process per proof module. In the test environment both checkers crashed on multi-module batches. The pinned source build of Lean4Lean also avoids an incompatible object header observed with the bundled executable. The replay script checks each module against its imports. The separate `Closure.lean` executable uses Lean4Lean's recursive proof checker starting from an empty kernel environment and follows the dependencies of every audited root. It checks postponed constructors and recursors. The distribution's `leanchecker --fresh Paper` checks the whole import graph with Lean's kernel. The two kernel implementations have a shared lineage. These are mechanical checks, independent of whether the formal statements express the intended mathematics.
+Each module is replayed in its own process to avoid cross-module memory sharing. The pinned source build of Lean4Lean also avoids an incompatible object header observed with the bundled executable. The replay script checks each module against its imports. The separate `Closure.lean` executable uses Lean4Lean's recursive proof checker starting from an empty kernel environment and follows the dependencies of every audited root. It checks postponed constructors and recursors. The distribution's `leanchecker --fresh Paper` checks the whole import graph with Lean's kernel. The two kernel implementations have a shared lineage. These are mechanical checks, independent of whether the formal statements express the intended mathematics.
 
 The recorded build used the pinned source snapshots via Lake's local package overrides, with compiled dependencies cached. The project build directory began empty. To reuse already staged packages, set `PACKAGE_OVERRIDES` to the absolute path of a Lake package override file. The included manifest uses the original Git URLs and exact revisions. No local paths are required for a standard checkout.
 
@@ -129,11 +145,11 @@ The recorded build used the pinned source snapshots via Lake's local package ove
 
 | Item | Identity |
 |---|---|
-| Manuscript | Quantifier-Polymorphism-v9.pdf |
+| Manuscript | Quantifier-Polymorphism-v10.pdf |
 | Public v7 Lean snapshot | [f25463a](https://github.com/Avraham33333/quantifier-polymorphism/tree/f25463a89f73f60f1d2e1a599c30ec965ce473d2) |
 | Toolchain | leanprover/lean4 v4.36.0 |
 | Mathlib | fc4f59e577feb1a4956671bc04ac18aaaf8cd842 |
 
-`audit/Signatures.lean` exports the 204 earlier theorem types as de Bruijn expressions. Run it with the corresponding project on its Lean search path, from the directory containing that project's root module. The old result from Lean 4.19.0 is in `audit/v7.types`. The new types agree after one generated proof is renamed in QP.unroll. The check compares that proof's type separately. This regression check does not by itself compare the bodies of all referenced definitions. The source manifest identifies the checked files. Run `python3 audit/check.py results` to check the recorded results against the project. The finite enumeration in `audit/Checks.py` was retained from revision 7 as a regression test.
+`audit/Signatures.lean` exports the 204 earlier theorem types as de Bruijn expressions. Run it with the corresponding project on its Lean search path, from the directory containing that project's root module. The old result from Lean 4.19.0 is in `audit/v7.types`. The new types agree after one generated proof is renamed in QP.unroll. The check compares that proof's type separately. This regression check does not by itself compare the bodies of all referenced definitions. The source manifest identifies the checked files. Run `python3 audit/validate.py results` to check the standard and supplementary results against the project. The finite enumeration in `audit/Checks.py` was retained from revision 7 as a regression test.
 
 Prepared with OpenAI Codex in ChatGPT in December 2026.

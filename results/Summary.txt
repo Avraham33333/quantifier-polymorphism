@@ -1,9 +1,9 @@
-Source index covers 493 named theorems in 45 modules.
-Only standard axioms in 493 project theorems and three dependency checks.
-Axiom classes for project declarations only Counter({('Classical.choice', 'Quot.sound', 'propext'): 297, ('Quot.sound', 'propext'): 139, ('propext',): 37, (): 20})
+Source index covers 686 named theorems in 61 modules.
+Only standard axioms in 686 project theorems and three dependency checks.
+Axiom classes for project declarations only Counter({('Classical.choice', 'Quot.sound', 'propext'): 388, ('Quot.sound', 'propext'): 216, ('propext',): 50, (): 30, ('Quot.sound',): 1, ('Classical.choice', 'propext'): 1})
 Standalone axiom reports agree for 215 theorems.
 204 legacy types agree after accounting for one renamed bound proof. The bound proof type also agrees.
 SerialOfficial.log all proof modules and Standalone passed.
 SerialSecond.log all proof modules and Standalone passed.
-Lean4Lean replayed all 496 roots from an empty environment.
+Lean4Lean replayed all 689 roots from an empty environment.
 All requested regression checks passed.
