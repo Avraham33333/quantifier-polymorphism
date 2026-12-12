@@ -13,7 +13,7 @@ def main : IO Unit := do
   for line in file.splitOn "\n" do
     if line.startsWith "#print axioms " then
       names := names.push (line.drop 14).toName
-  unless names.size == 689 do throw <| IO.userError "Incomplete list of proof roots"
+  unless names.size == 740 do throw <| IO.userError "Incomplete list of proof roots"
   let mut remaining : NameSet := {}
   let cs := env.constants.map₁
   for (n, ci) in cs do

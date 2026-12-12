@@ -130,6 +130,12 @@ PASS Paper.One
 BEGIN Paper.Operators
 replaying Paper.Operators
 PASS Paper.Operators
+BEGIN Paper.PrefixProgram
+replaying Paper.PrefixProgram
+PASS Paper.PrefixProgram
+BEGIN Paper.PrefixTime
+replaying Paper.PrefixTime
+PASS Paper.PrefixTime
 BEGIN Paper.PrintTable
 replaying Paper.PrintTable
 PASS Paper.PrintTable
@@ -181,6 +187,12 @@ PASS Paper.Verifier
 BEGIN Paper.Wires
 replaying Paper.Wires
 PASS Paper.Wires
+BEGIN Paper.WordBounds
+replaying Paper.WordBounds
+PASS Paper.WordBounds
+BEGIN Paper.WordMachine
+replaying Paper.WordMachine
+PASS Paper.WordMachine
 BEGIN Standalone
 replaying Standalone
 PASS Standalone

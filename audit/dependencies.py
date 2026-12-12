@@ -55,7 +55,7 @@ scc=[s for s in components(g) if len(s)>1 or next(iter(s)) in g[next(iter(s))]]
 print('SCC',len(scc),Counter(k[n] for s in scc for n in s))
 print('Cycles with theorems',[(len(s),[n for n in s if k[n]=='thm'][:3]) for s in scc if any(k[n]=='thm' for n in s)][:14])
 names={e['declaration'] for e in csv.DictReader(open('audit/names.tsv'),delimiter='\t')}
-assert len(names)==686 and all(k[x]=='thm' for x in names)
+assert len(names)==737 and all(k[x]=='thm' for x in names)
 print('Named theorems in cycle',set.union(*scc)&names)
 
 assert not any(k[n]=='thm' for s in scc for n in s)
@@ -67,6 +67,19 @@ assert 'DescriptiveComplexity.setSplitting_NP_complete' not in closure
 assert not any(n.startswith('DescriptiveComplexity.') for n in closure)
 print(main, len(closure), 'dependencies. No external complexity result in its proof.')
 for u,v in [
+ ('QP.RAM.packed','QP.RAM.proposition10'),
+ ('QP.RAM.packed','QP.RAM.width'),
+ ('QP.RAM.packed','QP.RAM.instruction_bound'),
+ ('QP.RAM.packed','QP.RAM.simulate'),
+ ('QP.RAM.packed','QP.RAM.emit_ok'),
+ ('QP.RAM.packed','QP.RAM.tick'),
+ ('QP.RAM.packed','QP.RAM.program'),
+ ('QP.RAM.packed','QP.RAM.passes'),
+ ('QP.RAM.packed','QP.RAM.upward'),
+ ('QP.RAM.packed','QP.RAM.downward'),
+ ('QP.RAM.packed','QP.RAM.row_ok'),
+ ('QP.RAM.packed','QP.Cost.returned'),
+ ('QP.RAM.packed','QP.Cost.solve_cost'),
  *((main,x) for x in ['Physical.finite_control','Physical.two_steps','Physical.Walk.sim','Physical.compute',
     'Physical.decide','Physical.verifier','Physical.Poly.scan','Physical.spit_ok',
     'ClassicalTM.clauses_of_NP','ClassicalTM.Spec.bounded','ClassicalTM.Machine.encode',
@@ -96,4 +109,4 @@ for u,v in [
  ('Sharing.shared_formulas','Sharing.exact_syntax'),
  ('Deletion.delete_unused','FirstOrder.Language.BoundedFormula.realize_restrictFreeVar')]:
  print(' -> '.join(paths(g,u,v)))
-print('Checked',len(g),'reachable names from 689 results.')
+print('Checked',len(g),'reachable names from 740 results.')

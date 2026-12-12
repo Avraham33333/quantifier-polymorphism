@@ -1,13 +1,14 @@
 # Quantifier Polymorphism over Mathematical Scopes
 
-**Lean companion for manuscript revision 10**  
-*When Does a Change of Quantifiers Preserve Truth?* · Avraham Yair Negozio · 12 December 2026
+**Lean companion for manuscript revision 11**
 
-The Lean proofs cover Lemma 4 through Theorem 13. For Theorem 11 start at [`ClassicalTM.theorem11`](Paper/Completeness.lean#L113). On binary inputs it proves the coNP-complete cases, the polynomial-time cases, the length-four threshold and hardness with a single dead end. Both the verifier and the reductions use polynomially many transitions of finite-control multitape Turing machines. The [expanded statements](audit/EndToEnd.lean) expose these quantifiers directly. The binary proof derives NP-completeness of Set Splitting from the verifier definition of NP. The older proof for finite relational structures uses the imported Set Splitting theorem.
+*When Does a Change of Quantifiers Preserve Truth?* · Avraham Yair Negozio · 13 December 2026
+
+The Lean proofs cover Lemma 4 through Theorem 13. For Proposition 10, [`QP.RAM.packed`](Paper/WordBounds.lean#L157) proves a linear bound in word-machine instructions, including the marked output. Its only hypotheses are that the explicit prefix tree is proper and the cutoff is legal. For Theorem 11 start at [`ClassicalTM.theorem11`](Paper/Completeness.lean#L113). On binary inputs it proves the coNP-complete cases, the polynomial-time cases, the length-four threshold and hardness with a single dead end. Both the verifier and the reductions use polynomially many transitions of finite-control multitape Turing machines. The [expanded statements](audit/EndToEnd.lean) expose these quantifiers directly. The binary proof derives NP-completeness of Set Splitting from the verifier definition of NP. The older proof for finite relational structures uses the imported Set Splitting theorem.
 
 ## Verification record
 
-Lean 4.36.0 and Lean4Lean accepted 686 named project results in 61 project modules. Three designated imported theorems were also checked. The proof terms reach 20,754 declarations, including constructors and recursors. The axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The [build](results/CleanBuild.log), [summary](results/Summary.txt), [dependency paths](results/Dependencies.txt), [fresh replay](results/Fresh.log) and [second checker](results/Closure.log) record the run. These checks concern the formal statements under their precise definitions. The paper-to-code comparison is internal.
+Lean 4.36.0 and Lean4Lean accepted 737 named project results in 65 project modules. Three designated imported theorems were also checked. The proof terms reach 21,141 declarations, including constructors and recursors. The axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The [build](results/CleanBuild.log), [summary](results/Summary.txt), [dependency paths](results/Dependencies.txt), [fresh replay](results/Fresh.log) and [second checker](results/Closure.log) record the run. These checks concern the formal statements under their precise definitions. The paper-to-code comparison is internal.
 
 ## Run the proofs
 
@@ -17,15 +18,33 @@ Run these commands at the repository root with elan and the pinned Lean 4.36.0 t
 lake build
 lake env lean Examples.lean
 lake env lean audit/Contract.lean
+lake env lean audit/WordTime.lean
 lake env lean audit/EndToEnd.lean
 lake env lean audit/AllAxioms.lean
 ```
 
-Lake resolves the pinned dependencies on first use. If Mathlib is missing its build cache, run `lake exe cache get`. The full project needs Mathlib and the descriptive-complexity library described by [Senellart and Gnatenko](https://doi.org/10.48550/arXiv.2609.18261). The separate file `Standalone.lean` needs only the pinned Lean distribution. Run `lean Standalone.lean` to check its 215 theorems, including Proposition 10. The new proofs require the full project. The standalone file covers the same subset as in version 8.
+Lake resolves the pinned dependencies on first use. If Mathlib is missing its build cache, run `lake exe cache get`. The full project needs Mathlib and the descriptive-complexity library described by [Senellart and Gnatenko](https://doi.org/10.48550/arXiv.2609.18261). The separate file `Standalone.lean` needs only the pinned Lean distribution. Run `lean Standalone.lean` to check its 266 theorems, including the entire instruction-level proof of Proposition 10. Theorem 11 requires the full project.
+
+## Proposition 10 in word operations
+
+The input consists of an ordered word of quantifier roles, a cutoff and a supplied explicit prefix tree. N is the word length plus the numbers of nodes and edges. An identifier is one opaque word. Pointers and counters are word-sized as in the paper. The program never inspects the contents of an identifier.
+
+| Part of the proof | Formal statement |
+|---|---|
+| Machine | [`tick`](Paper/WordMachine.lean#L129) executes one instruction of a fixed program. It accesses at most one heap word. A pair takes two writes. Boolean operations use a fixed finite table. |
+| Compilation | [`emit_ok`](Paper/WordMachine.lean#L246) and `simulate` prove that emitted instructions implement field access, allocation, branching and each block of the program. The number of instructions is derived from the code. |
+| Traversals | [`passes`](Paper/PrefixProgram.lean#L265) constructs the same decision and marked tree as `Cost.algorithm`. The machine folds six Boolean summaries together, stores pending calls on the heap and traverses the table again to mark the output. |
+| Time | [`instruction_bound`](Paper/PrefixTime.lean#L98) proves that the machine reaches the encoded answer within 330 times the evaluator's tick count. There are at most six program blocks per tick in aggregate and at most 55 instructions per block. [`solve_cost`](Paper/Cost.lean#L138) bounds the count by 12N. |
+| Conclusion | [`proposition10`](Paper/PrefixTime.lean#L123) proves a bound of 3960N instructions on every representing heap. The first output bit is false exactly when all prefix predicates preserve truth. When true, the marks give a separating predicate. |
+| Representation | [`input_size`](Paper/PrefixTime.lean#L67) constructs a layout with 2N + 4 heap words. [`width`](Paper/WordBounds.lean#L128) bounds each intermediate address and counter by 3962N + 4 on that layout. The temporary stack uses at most 55 slots. |
+
+The multiplier 330 bounds the whole execution relative to the evaluator. The program may fuse several traversals. The theorem measures the abstract word machine from the given tree through construction of the output. Parsing an external file and timing the Lean runtime are outside this claim. [WordTime](audit/WordTime.lean) restates the result directly using iteration of the transition function and the two formulas.
+
+Run `lake exe prefixTrials` for [73,720 machine tests](results/RunPrefix.log). They compare the bit and the entire tree read from the final heap with `QP.solve`. The tests cover all 73,707 ordered binary cases of lengths one to three, the empty word and twelve additional cases with early dead ends, wider branching or depth four. They supplement the general proof.
 
 ## Theorem 11 in machine steps
 
-The previous [v9 revision](https://github.com/Avraham33333/quantifier-polymorphism/tree/d422774c5d1221747cfe39cd70c8db893ea1523e) bounded deterministic list programs by structural costs. Version 10 proves machine bounds for every algorithm used in the binary classification and both conversions. The original 32 modules from [v8](https://github.com/Avraham33333/quantifier-polymorphism/tree/b5767c28805dd215b96b554219100662a59603eb) remain unchanged. This revision adds 193 named results.
+The previous [v9 revision](https://github.com/Avraham33333/quantifier-polymorphism/tree/d422774c5d1221747cfe39cd70c8db893ea1523e) bounded deterministic list programs by structural costs. Version 10 proves machine bounds for every algorithm used in the binary classification and both conversions. The original 32 modules from [v8](https://github.com/Avraham33333/quantifier-polymorphism/tree/b5767c28805dd215b96b554219100662a59603eb) remain unchanged. Version 10 added 193 named results. Version 11 adds 51 for Proposition 10.
 
 [Turing](Paper/Turing.lean) defines a finite state set, finite tape alphabet and a fixed finite set of two-way tapes, each with one head. A step reads the scanned symbols, writes one symbol per tape and moves each head by at most one cell. Halted configurations remain fixed. An input and its certificate begin on separate tapes, with all other cells blank. Output is the binary word at the main head followed by a blank. The clock is a polynomial in input bit length. [`Bound`](Paper/Programs.lean) builds these polynomials from the variable, natural constants, addition and multiplication.
 
@@ -85,12 +104,12 @@ Run `bash audit/extended.sh` after `lake build` with Python 3.10 or newer and as
 | Section 5, pp. 7–9 | Deletion.delete_unused, QP.reuse, deletion, conditioned, conditional, planning | Scope reuse, deletion, conditional targets and the unrestricted planning comparison. |
 | Proposition 9, p. 8 | QP.scenario_full | The replacement decision may depend on the original decision. |
 | Illustrations, pp. 7–9 | Illustrations.intermediate, extremes, Clustering.change_only_X | Both calculus claims and both sides of the clustering example with a fixed target. |
-| Proposition 10, pp. 9–10 | QP.Cost.returned, linear_witness, solve_cost | The returned bit reports failure. Reading the marked prefix set itself yields a separating predicate exactly on failure. |
+| Proposition 10, pp. 9–10 | QP.RAM.packed, proposition10, instruction_bound, QP.Cost.returned | The machine halts in at most 3960N instructions. The returned marks separate precisely on failure. |
 | Theorem 11, pp. 10–11, 13–14 | ClassicalTM.theorem11, representations, Verification.finalValues, machineBounds, tableMeaning, decoded_one | All fixed words, the two upper bounds, the hardness promise, minimum length and the EUEC restriction. |
 | Corollary 12, p. 12 | QP.positive, Game.negative, finite_boundary | Direct finite-frame proof without a complexity separation. |
 | Theorem 13, p. 15 | QP.constant_uniform, Small.obstruction, unary_boundary | Uniform upper bound for all scopes and a three-element binary-guard counterexample. |
 
-The project indexes all 686 explicitly named proof declarations, including auxiliary lemmas, by file and line in `audit/names.tsv`. The number counts named results in the proof modules. It excludes automatically generated declarations, the companion test scripts and imported results.
+The project indexes all 737 explicitly named proof declarations, including auxiliary lemmas, by file and line in `audit/names.tsv`. The number counts named results in the proof modules. It excludes automatically generated declarations, the companion test scripts and imported results.
 
 ## What the definitions mean
 
@@ -98,7 +117,7 @@ A history is a list in declaration order. A word uses U for two universals, E fo
 
 In `Paper/Guards.lean`, the guard at zero-based position n is an ordinary formula with n + 1 variable slots. The preceding n slots read the past, and the last reads the proposed value. A sequence of guards supplies formulas at every depth. Evaluation of the word uses its finite initial segment. The returned witness has variable type `Fin r`. The size estimates charge the original restricted syntax and given guard weights. They do not measure the implementation overhead of Mathlib's internal representation.
 
-In `Paper/Cost.lean`, a transition handles a fixed-size record or one list cell. Each recursive call and traversal is charged. The model uses constant-time word operations on node and label identifiers, pointers, remaining depth, and Boolean fields. With N equal to word length plus nodes plus edges, the upward pass costs at most 9 × (nodes + edges), the downward pass at most 2 × (nodes + edges), and the final combination costs one transition. The bound of 12N includes producing the marked prefix tree. It assumes the explicit tree is already provided. It excludes parsing, machine-specific timing, and conversion to a list of separately copied complete paths.
+The 12N bound in [Cost](Paper/Cost.lean) measures an instrumented evaluator. The machine in [WordMachine](Paper/WordMachine.lean) has no such field. Its running time counts iterations of a single instruction. The proofs above connect the two measures.
 
 ## The relational proof of Theorem 11
 
@@ -137,15 +156,15 @@ bash audit/run.sh --fresh --second /absolute/path/to/checker/.lake/build/bin
 
 Each module is replayed in its own process to avoid cross-module memory sharing. The pinned source build of Lean4Lean also avoids an incompatible object header observed with the bundled executable. The replay script checks each module against its imports. The separate `Closure.lean` executable uses Lean4Lean's recursive proof checker starting from an empty kernel environment and follows the dependencies of every audited root. It checks postponed constructors and recursors. The distribution's `leanchecker --fresh Paper` checks the whole import graph with Lean's kernel. The two kernel implementations have a shared lineage. These are mechanical checks, independent of whether the formal statements express the intended mathematics.
 
-The recorded build used the pinned source snapshots via Lake's local package overrides, with compiled dependencies cached. The project build directory began empty. To reuse already staged packages, set `PACKAGE_OVERRIDES` to the absolute path of a Lake package override file. The included manifest uses the original Git URLs and exact revisions. No local paths are required for a standard checkout.
+The recorded build used the pinned Git revisions with compiled dependencies cached. The project build directory began empty. To reuse already staged packages, set `PACKAGE_OVERRIDES` to the absolute path of a Lake package override file. The included manifest uses the original Git URLs and exact revisions. No local paths are required for a standard checkout.
 
-`audit/Statements.lean` relates a separate growing-history evaluator to Phi. `audit/Contract.lean` restates the new results and connects the two restricted examples to the decoded trees. Both were written alongside the formalization. These are internal consistency checks. They cannot establish that every natural-language statement has been faithfully translated. No independent review of the correspondence is claimed.
+`audit/Statements.lean` relates a separate growing-history evaluator to Phi. `audit/Contract.lean` restates the new results and connects the two restricted examples to the decoded trees. Both were written alongside the formalization. `audit/WordTime.lean` expands Proposition 10 and checks the word-machine output and time bound. These are internal consistency checks. They cannot establish that every natural-language statement has been faithfully translated. No independent review of the correspondence is claimed.
 
 ## Version identity
 
 | Item | Identity |
 |---|---|
-| Manuscript | Quantifier-Polymorphism-v10.pdf |
+| Manuscript | Quantifier-Polymorphism-v11.pdf |
 | Public v7 Lean snapshot | [f25463a](https://github.com/Avraham33333/quantifier-polymorphism/tree/f25463a89f73f60f1d2e1a599c30ec965ce473d2) |
 | Toolchain | leanprover/lean4 v4.36.0 |
 | Mathlib | fc4f59e577feb1a4956671bc04ac18aaaf8cd842 |

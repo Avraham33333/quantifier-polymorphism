@@ -1,4 +1,4 @@
-Kinds Counter({'thm': 13137, 'def': 6128, 'ctor': 790, 'induct': 549, 'rec': 141, 'other': 4, 'axiom': 3, 'opaque': 2})
+Kinds Counter({'thm': 13247, 'def': 6319, 'ctor': 850, 'induct': 563, 'rec': 153, 'other': 4, 'axiom': 3, 'opaque': 2})
 Other ['Quot', 'Quot.mk', 'Lean.opaqueId', 'Quot.lift', 'Quot.ind', 'String.Internal.append']
 Axioms ['propext', 'Quot.sound', 'Classical.choice']
 Verification.finalValues 7996 ['DescriptiveComplexity.setSplitting_NP_complete', 'Verification.transfer']
@@ -10,10 +10,23 @@ QP.unary_boundary 1855 ['QP.Small.obstruction']
 Illustrations.intermediate 9925 ['intermediate_value_uIcc']
 Illustrations.extremes 9990 ['IsCompact.exists_isMaxOn', 'IsCompact.exists_isMinOn']
 ['Verification.finalValues', 'Verification.hardOnTrees', 'Verification.transfer', 'DescriptiveComplexity.setSplitting_NP_complete']
-SCC 546 Counter({'ctor': 790, 'induct': 546})
+SCC 560 Counter({'ctor': 850, 'induct': 560})
 Cycles with theorems []
 Named theorems in cycle set()
 ClassicalTM.theorem11 6255 dependencies. No external complexity result in its proof.
+QP.RAM.packed -> QP.RAM.proposition10
+QP.RAM.packed -> QP.RAM.width
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.RAM.instruction_bound
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.RAM.instruction_bound -> QP.RAM.simulate
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.RAM.instruction_bound -> QP.RAM.simulate -> QP.RAM.block_ok -> QP.RAM.emit_ok
+QP.RAM.packed -> QP.RAM.width -> QP.RAM.tick
+QP.RAM.packed -> QP.RAM.width -> QP.RAM.program
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.RAM.instruction_bound -> QP.RAM.passes
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.RAM.instruction_bound -> QP.RAM.passes -> QP.RAM.upward
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.RAM.instruction_bound -> QP.RAM.passes -> QP.RAM.downward
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.RAM.instruction_bound -> QP.RAM.passes -> QP.RAM.upward -> QP.RAM.row_ok
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.Cost.returned
+QP.RAM.packed -> QP.RAM.proposition10 -> QP.Cost.returned -> QP.Cost.linear_witness -> QP.Cost.solve_cost
 ClassicalTM.theorem11 -> Physical.decide -> Physical.launch -> Physical.finite_control
 ClassicalTM.theorem11 -> Physical.decide -> Physical.launch -> Physical.Walk.sim -> Physical.two_steps
 ClassicalTM.theorem11 -> Physical.decide -> Physical.launch -> Physical.Walk.sim
@@ -56,4 +69,4 @@ BitModel.Graph.tree_to_structure -> BitModel.Graph.vertex_meaning -> BitModel.Gr
 Sharing.shared_formulas -> Sharing.space_bound
 Sharing.shared_formulas -> Sharing.exact_syntax
 Deletion.delete_unused -> Deletion.values -> FirstOrder.Language.BoundedFormula.realize_restrictFreeVar
-Checked 20754 reachable names from 689 results.
+Checked 21141 reachable names from 740 results.

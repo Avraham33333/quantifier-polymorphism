@@ -21,17 +21,23 @@ log("Build.log", "Build completed successfully")
 log("CleanBuild.log", "Build completed successfully")
 log("Fresh.log", "replaying Paper with --fresh", "Exit 0")
 for checker in ("Official", "Second"):
-    assert len(re.findall(r"^PASS ", log("Serial" + checker + ".log"), re.M)) == 62
-log("Closure.log", "Checked all 689 roots", "Constructors and recursors match.")
+    assert len(re.findall(r"^PASS ", log("Serial" + checker + ".log"), re.M)) == 66
+log("Closure.log", "Checked all 740 roots", "Constructors and recursors match.")
 log("EndToEnd.log", "ClassicalTM.Machine", "ClassicalTM.NP", "ClassicalTM.theorem11",
     "ClassicalTM.splitting_complete", "ClassicalTM.representations",
     "ClassicalTM.lengths_equivalent", "ClassicalTM.outcomes", "ClassicalTM.promised_both")
 log("Revision.log")
+log("WordTime.log", "QP.RAM.packed", "QP.RAM.proposition10", "QP.RAM.instruction_bound", "QP.RAM.width")
+log("RunPrefix.log", "73720 word machine executions passed")
 log("RunBinary.log", "Checked 2047 bit strings")
 log("Prefix.txt", "All 73707 cases agree")
 log("Hardware.log", "Passed 3969 two-input runs")
 dep = log("Dependencies.txt", "Cycles with theorems []", "Named theorems in cycle set()",
-    "No external complexity result in its proof.", "Checked 20754 reachable names from 689 results.")
+    "No external complexity result in its proof.", "Checked 21141 reachable names from 740 results.")
+for name in ["QP.RAM.tick", "QP.RAM.emit_ok", "QP.RAM.upward", "QP.RAM.downward",
+             "QP.RAM.width", "QP.Cost.solve_cost", "QP.Cost.returned"]:
+    assert any(row.startswith("QP.RAM.packed -> ") and row.endswith(" -> "+name)
+               for row in dep.splitlines()), name
 for theorem in ["Physical.two_steps", "Physical.compute", "Physical.decide", "Physical.verifier",
                 "ClassicalTM.clauses_of_NP", "ClassicalTM.Machine.encode", "ClassicalTM.Machine.decode",
                 "ClassicalTM.Machine.rowFast", "BitModel.split_complete", "QP.Gadget.one_dead"]:
@@ -46,7 +52,7 @@ references = {
     7: "QP.least_support QP.least_upper QP.clash",
     8: "QP.local_preservation QP.uniform_preservation",
     9: "QP.scenario_full",
-    10: "QP.Cost.returned QP.Cost.solve_cost",
+    10: "QP.RAM.proposition10 QP.RAM.packed QP.RAM.instruction_bound QP.RAM.width QP.Cost.returned QP.Cost.solve_cost",
     11: "ClassicalTM.theorem11 ClassicalTM.representations Verification.finalValues",
     12: "QP.finite_boundary QP.Game.negative",
     13: "QP.constant_uniform QP.unary_boundary QP.Small.obstruction",

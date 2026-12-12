@@ -1,0 +1,46 @@
+QP.RAM.instruction_bound {A : Type} (w : Word) (r : Nat) (t : Tree A) (hr : r ≤ List.length w) {h : RAM.Heap A}
+  {a : RAM.Slot A} (enc : RAM.Rep h a (RAM.input w r t)) :
+  ∃ j,
+    j ≤ 330 * (Cost.algorithm w r t).ticks ∧
+      have s := RAM.execute h a j;
+      s.code = [] ∧ s.temp = [] ∧ RAM.Rep s.mem s.root (RAM.output (Cost.algorithm w r t).val)
+QP.RAM.width {A : Type} (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) (hr : r ≤ List.length w) (i : Nat)
+  (hi : i ≤ 3960 * Cost.inputSize w t) :
+  have N := Cost.inputSize w t;
+  have x := RAM.loadInput w r t;
+  have s := RAM.execute x.fst x.snd i;
+  RAM.Fits (3962 * N + 4) s ∧ s.mem.next ≤ 3962 * N + 4 ∧ s.temp.length ≤ 55
+QP.RAM.proposition10 {A : Type} (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) (hr : r ≤ List.length w)
+  {h : RAM.Heap A} {a : RAM.Slot A} (enc : RAM.Rep h a (RAM.input w r t)) :
+  ∃ j,
+    j ≤ 3960 * (List.length w + nodes w t + edges w t) ∧
+      have s := RAM.execute h a j;
+      s.code = [] ∧
+        s.temp = [] ∧
+          ∃ fail marks,
+            RAM.Rep s.mem s.root (RAM.output (fail, marks)) ∧
+              RAM.load s.mem false s.root = RAM.Slot.data (RAM.Scalar.tag (RAM.Tag.bit fail)) ∧
+                (fail = false ↔ RAM.Valid t w r) ∧
+                  (fail = true ↔ Gap (treeScope t) w fun xs => Reads marks (List.take r xs) true)
+QP.RAM.packed {A : Type} (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) (hr : r ≤ List.length w) :
+  have N := List.length w + nodes w t + edges w t;
+  have x := RAM.loadInput w r t;
+  x.fst.next = 2 * N + 4 ∧
+    ∃ j,
+      j ≤ 3960 * N ∧
+        (∀ (i : Nat),
+            i ≤ j →
+              have u := RAM.execute x.fst x.snd i;
+              RAM.Fits (3962 * N + 4) u ∧ u.mem.next ≤ 3962 * N + 4 ∧ u.temp.length ≤ 55) ∧
+          have s := RAM.execute x.fst x.snd j;
+          s.code = [] ∧
+            s.temp = [] ∧
+              ∃ fail marks,
+                RAM.Rep s.mem s.root (RAM.output (fail, marks)) ∧
+                  RAM.load s.mem false s.root = RAM.Slot.data (RAM.Scalar.tag (RAM.Tag.bit fail)) ∧
+                    (fail = false ↔
+                        ∀ (f : List A → Prop),
+                          (run (treeScope t) w true fun xs => f (List.take r xs)) →
+                            run (treeScope t) w false fun xs => f (List.take r xs)) ∧
+                      (fail = true ↔ Gap (treeScope t) w fun xs => Reads marks (List.take r xs) true)
+'QP.RAM.packed' depends on axioms: [propext, Classical.choice, Quot.sound]

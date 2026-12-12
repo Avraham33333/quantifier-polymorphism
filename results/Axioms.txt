@@ -684,6 +684,57 @@
 'ClassicalTM.tape_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ClassicalTM.outcomes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ClassicalTM.promised_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.run_add' depends on axioms: [propext]
+'QP.RAM.one' does not depend on any axioms
+'QP.RAM.chain' depends on axioms: [propext]
+'QP.RAM.widen' does not depend on any axioms
+'QP.RAM.same' does not depend on any axioms
+'QP.RAM.later' does not depend on any axioms
+'QP.RAM.fresh' does not depend on any axioms
+'QP.RAM.keep' depends on axioms: [propext, Quot.sound]
+'QP.RAM.allocate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.read_ok' does not depend on any axioms
+'QP.RAM.view_ok' does not depend on any axioms
+'QP.RAM.pred_ok' depends on axioms: [propext]
+'QP.RAM.emit_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.block_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.step_bounds' depends on axioms: [propext, Quot.sound]
+'QP.RAM.bounds' depends on axioms: [propext, Quot.sound]
+'QP.RAM.block_bound' does not depend on any axioms
+'QP.RAM.atLeaf' depends on axioms: [propext]
+'QP.RAM.atNode' depends on axioms: [propext]
+'QP.RAM.atNil' depends on axioms: [propext]
+'QP.RAM.atCons' depends on axioms: [propext]
+'QP.RAM.raw_node' depends on axioms: [propext, Quot.sound]
+'QP.RAM.table_node' depends on axioms: [propext, Quot.sound]
+'QP.RAM.marked_node' depends on axioms: [propext, Quot.sound]
+'QP.RAM.fold_cons' depends on axioms: [propext]
+'QP.RAM.aggregate_eq' depends on axioms: [propext]
+'QP.RAM.row_ok' depends on axioms: [propext]
+'QP.RAM.gather_up' depends on axioms: [propext, Quot.sound]
+'QP.RAM.upward' depends on axioms: [propext, Quot.sound]
+'QP.RAM.downward' depends on axioms: [propext, Quot.sound]
+'QP.RAM.passes' depends on axioms: [propext, Quot.sound]
+'QP.RAM.layout_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.context_words' depends on axioms: [propext, Quot.sound]
+'QP.RAM.raw_words' depends on axioms: [propext, Quot.sound]
+'QP.RAM.input_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.unique_rep' does not depend on any axioms
+'QP.RAM.data_ok' does not depend on any axioms
+'QP.RAM.resources' depends on axioms: [propext, Quot.sound]
+'QP.RAM.instruction_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.valid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.proposition10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.store_fits' depends on axioms: [propext]
+'QP.RAM.load_fits' depends on axioms: [propext]
+'QP.RAM.pred_fits' depends on axioms: [propext, Quot.sound]
+'QP.RAM.preserve' depends on axioms: [propext, Quot.sound]
+'QP.RAM.layout_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.sized_list' depends on axioms: [propext]
+'QP.RAM.sized_input' depends on axioms: [propext, Quot.sound]
+'QP.RAM.width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.RAM.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DescriptiveComplexity.setSplitting_NP_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DescriptiveComplexity.mem_NP_iff_le_ntmAccept' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept' depends on axioms: [propext, Classical.choice, Quot.sound]

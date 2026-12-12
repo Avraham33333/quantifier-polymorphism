@@ -279,8 +279,7 @@ VERIFIED Verification.promised_examples
 VERIFIED Illustrations.placement
 VERIFIED Verification.matchTests
 VERIFIED Verification.finalValues
-Paper:thmDecl DescriptiveComplexity.hTagIdx_injective: lean4lean took 1563
-Paper:thmDecl _private.DescriptiveComplexity.Problems.Machine.HornHardness.0.DescriptiveComplexity.hTag_cases: lean4lean took 2079
+Paper:thmDecl _private.DescriptiveComplexity.Problems.Machine.HornHardness.0.DescriptiveComplexity.hTag_cases: lean4lean took 1122
 VERIFIED Verification.machineBounds
 VERIFIED Illustrations.intermediate
 VERIFIED Illustrations.extremes
@@ -686,8 +685,59 @@ VERIFIED ClassicalTM.tape_source
 VERIFIED ClassicalTM.tape_reduction
 VERIFIED ClassicalTM.outcomes
 VERIFIED ClassicalTM.promised_both
+VERIFIED QP.RAM.run_add
+VERIFIED QP.RAM.one
+VERIFIED QP.RAM.chain
+VERIFIED QP.RAM.widen
+VERIFIED QP.RAM.same
+VERIFIED QP.RAM.later
+VERIFIED QP.RAM.fresh
+VERIFIED QP.RAM.keep
+VERIFIED QP.RAM.allocate
+VERIFIED QP.RAM.read_ok
+VERIFIED QP.RAM.view_ok
+VERIFIED QP.RAM.pred_ok
+VERIFIED QP.RAM.emit_ok
+VERIFIED QP.RAM.block_ok
+VERIFIED QP.RAM.simulate
+VERIFIED QP.RAM.step_bounds
+VERIFIED QP.RAM.bounds
+VERIFIED QP.RAM.block_bound
+VERIFIED QP.RAM.atLeaf
+VERIFIED QP.RAM.atNode
+VERIFIED QP.RAM.atNil
+VERIFIED QP.RAM.atCons
+VERIFIED QP.RAM.raw_node
+VERIFIED QP.RAM.table_node
+VERIFIED QP.RAM.marked_node
+VERIFIED QP.RAM.fold_cons
+VERIFIED QP.RAM.aggregate_eq
+VERIFIED QP.RAM.row_ok
+VERIFIED QP.RAM.gather_up
+VERIFIED QP.RAM.upward
+VERIFIED QP.RAM.downward
+VERIFIED QP.RAM.passes
+VERIFIED QP.RAM.layout_ok
+VERIFIED QP.RAM.context_words
+VERIFIED QP.RAM.raw_words
+VERIFIED QP.RAM.input_size
+VERIFIED QP.RAM.unique_rep
+VERIFIED QP.RAM.data_ok
+VERIFIED QP.RAM.resources
+VERIFIED QP.RAM.instruction_bound
+VERIFIED QP.RAM.valid_iff
+VERIFIED QP.RAM.proposition10
+VERIFIED QP.RAM.store_fits
+VERIFIED QP.RAM.load_fits
+VERIFIED QP.RAM.pred_fits
+VERIFIED QP.RAM.preserve
+VERIFIED QP.RAM.layout_fits
+VERIFIED QP.RAM.sized_list
+VERIFIED QP.RAM.sized_input
+VERIFIED QP.RAM.width
+VERIFIED QP.RAM.packed
 VERIFIED DescriptiveComplexity.setSplitting_NP_complete
 VERIFIED DescriptiveComplexity.mem_NP_iff_le_ntmAccept
 VERIFIED DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept
-Checked all 689 roots from an empty Lean4Lean environment.
-Lean4Lean added 19823 declarations. Constructors and recursors match.
+Checked all 740 roots from an empty Lean4Lean environment.
+Lean4Lean added 20138 declarations. Constructors and recursors match.

@@ -2826,6 +2826,978 @@ theorem returned {G : Scope A} {w : Word} {t : Tree A} (r : Nat)
 end QP.Cost
 
 
+/-! ## WordMachine -/
+
+/-! A deterministic word machine. The heap stores single words. It is addressed
+by natural numbers and grows at its right end. The only operations on an
+identifier are loading, copying and storing. Natural counters support the
+zero test and saturating predecessor. The ALU takes only finite tags.
+A pair occupies two consecutive addresses. A pointer is its first address.
+Code is read-only. The operand stack is empty at every block boundary. -/
+namespace QP.RAM
+set_option autoImplicit false
+variable {A : Type}
+
+-- Six Boolean reductions, accumulated in one finite state.
+structure Sums where
+  tt : Bool
+  tf : Bool
+  ft : Bool
+  ff : Bool
+  someGap : Bool
+  everyGap : Bool
+
+def seed (c : Role) : Sums :=
+  ⟨mode true c, mode true c, mode false c, mode false c, false, true⟩
+
+def combine (u b d : Bool) := if u then b && d else b || d
+
+def extend (c : Role) (x : Row) (s : Sums) : Sums :=
+  ⟨combine (mode true c) x.tt s.tt, combine (mode true c) x.tf s.tf,
+   combine (mode false c) x.ft s.ft, combine (mode false c) x.ff s.ff,
+   x.gap || s.someGap, x.gap && s.everyGap⟩
+
+def finish (c : Role) (atCut : Bool) (s : Sums) : Row :=
+  ⟨s.tt,s.tf,s.ft,s.ff,if atCut then (s.tt && !s.ft) || (s.tf && !s.ff) else
+    match c with
+    | .U => s.tt && s.someGap
+    | .E => !s.ff && s.someGap
+    | .C => s.everyGap⟩
+
+inductive Tag where
+  | nil
+  | bit (b : Bool)
+  | role (c : Role)
+  | row (x : Row)
+  | acc (c : Role) (s : Sums)
+  | fn (p : Bits)
+  | pending (p : Bits) (c : Role)
+
+inductive Gate where
+  | seed | extend | finish | prepare | pass | mark | gap
+
+-- A fixed two-input table. No table entry can inspect an address or a label.
+def gate : Gate → Tag → Tag → Tag
+  | .seed, .role c, _ => .acc c (seed c)
+  | .extend, .row x, .acc c s => .acc c (extend c x s)
+  | .finish, .bit b, .acc c s => .row (finish c b s)
+  | .prepare, .fn p, .role c => .pending p c
+  | .pass, .pending p c, .row x => .fn (pass p c x.gap)
+  | .mark, .fn p, .row x => .bit (applyBits p x.top)
+  | .gap, .row x, _ => .bit x.gap
+  | _, _, _ => .nil
+
+inductive Scalar (A : Type) where
+  | label (a : A)
+  | num (n : Nat)
+  | tag (t : Tag)
+
+def Scalar.view : Scalar A → Tag
+  | .tag t => t
+  | .num n => .bit (n == 0)
+  | .label _ => .bit false
+
+def Scalar.pred : Scalar A → Scalar A
+  | .num n => .num (n-1)
+  | _ => .tag .nil
+
+def emptyTag : Tag → Bool
+  | .nil | .bit true => true
+  | _ => false
+
+inductive Slot (A : Type) where
+  | data (s : Scalar A)
+  | ptr (i : Nat)
+
+def Slot.view : Slot A → Tag
+  | .data s => s.view
+  | .ptr _ => .bit false
+
+def Slot.pred : Slot A → Slot A
+  | .data s => .data s.pred
+  | .ptr _ => .data (.tag .nil)
+
+structure Heap (A : Type) where
+  next : Nat
+  read : Nat → Slot A
+
+def blank : Heap A := ⟨0,fun _ => .data (.tag .nil)⟩
+
+def store (m : Heap A) (x : Slot A) : Heap A :=
+  ⟨m.next+1, fun i => if i=m.next then x else m.read i⟩
+
+def load (m : Heap A) (right : Bool) : Slot A → Slot A
+  | .ptr i => m.read (if right then i+1 else i)
+  | .data _ => .data (.tag .nil)
+
+inductive Phase where | up | down
+inductive PC where
+  | boot
+  | visit (p : Phase) | leaf (p : Phase) | enter (p : Phase)
+  | kids (p : Phase) | empty (p : Phase) | child (p : Phase)
+  | back (p : Phase) | resume (p : Phase) | done (p : Phase)
+  | give (p : Phase) | node (p : Phase) | cons (p : Phase)
+  | halt
+
+inductive Instr where
+  | root | lit (t : Tag) | read (right : Bool) | pred
+  | first | second | alu (g : Gate)
+  | jump (q : PC) | branch (yes no : PC)
+
+structure State (A : Type) where
+  code : List Instr
+  mem : Heap A
+  root : Slot A
+  temp : List (Slot A)
+
+abbrev ROM := PC → List Instr
+
+-- An instruction can access at most one heap word. The two stores for a
+-- pair are consecutive. The second replaces its operand by the base address.
+def tick (rom : ROM) : State A → State A
+  | ⟨.root::is,m,x,st⟩ => ⟨is,m,x,x::st⟩
+  | ⟨.lit t::is,m,x,st⟩ => ⟨is,m,x,.data (.tag t)::st⟩
+  | ⟨.read b::is,m,x,y::st⟩ => ⟨is,m,x,load m b y::st⟩
+  | ⟨.pred::is,m,x,y::st⟩ => ⟨is,m,x,y.pred::st⟩
+  | ⟨.alu g::is,m,x,y::z::st⟩ => ⟨is,m,x,.data (.tag (gate g y.view z.view))::st⟩
+  | ⟨.first::is,m,x,y::st⟩ => ⟨is,store m y,x,st⟩
+  | ⟨.second::is,m,x,y::st⟩ => ⟨is,store m y,x,.ptr (m.next-1)::st⟩
+  | ⟨.jump q::_,m,_,[y]⟩ => ⟨rom q,m,y,[]⟩
+  | ⟨.branch u v::_,m,x,[y]⟩ => ⟨rom (if emptyTag y.view then u else v),m,x,[]⟩
+  | s => s
+
+def run {B : Type} (f : B → B) : Nat → B → B
+  | 0, x => x
+  | k+1, x => run f k (f x)
+
+variable {B : Type} {f : B → B} {n m : Nat} {x y z : B}
+
+theorem run_add (f : B → B) (n m : Nat) (x : B) :
+    run f (n+m) x = run f m (run f n x) := by
+  induction n generalizing x with
+  | zero => simp [run]
+  | succ n ih => rw [Nat.succ_add,run,run,ih]
+
+def Within (f : B → B) (n : Nat) (x y : B) := ∃ k ≤ n, run f k x = y
+
+theorem one (h : f x = y) : Within f 1 x y := ⟨1,Nat.le_refl _,h⟩
+
+theorem chain (h : Within f n x y) (g : Within f m y z) :
+    Within f (n+m) x z := by
+  obtain ⟨i,hi,e⟩ := h
+  obtain ⟨j,hj,d⟩ := g
+  exact ⟨i+j,Nat.add_le_add hi hj,by rw [run_add,e,d]⟩
+
+theorem widen (h : Within f n x y) (e : n ≤ m) : Within f m x y := by
+  obtain ⟨k,l,s⟩ := h
+  exact ⟨k,Nat.le_trans l e,s⟩
+
+-- Symbolic pairs are used only for the simulation proof.
+inductive Val (A : Type) where
+  | data (s : Scalar A)
+  | pair (l r : Val A)
+
+def Val.view : Val A → Tag
+  | .data s => s.view
+  | .pair _ _ => .bit false
+
+def Val.pred : Val A → Val A
+  | .data s => .data s.pred
+  | .pair _ _ => .data (.tag .nil)
+
+def Val.field (b : Bool) : Val A → Val A
+  | .pair l r => if b then r else l
+  | .data _ => .data (.tag .nil)
+
+def atom (t : Tag) : Val A := .data (.tag t)
+
+inductive Rep (h : Heap A) : Slot A → Val A → Prop where
+  | data (s) : Rep h (.data s) (.data s)
+  | pair {i u v} : i+1 < h.next → Rep h (h.read i) u → Rep h (h.read (i+1)) v →
+      Rep h (.ptr i) (.pair u v)
+
+def Ext (h k : Heap A) := h.next ≤ k.next ∧ ∀ i, i < h.next → k.read i = h.read i
+
+variable {h k j : Heap A} {a b : Slot A} {u v : Val A}
+
+theorem same (h : Heap A) : Ext h h := ⟨Nat.le_refl _,fun _ _ => rfl⟩
+theorem later (p : Ext h k) (q : Ext k j) : Ext h j :=
+  ⟨Nat.le_trans p.1 q.1,fun i hi => (q.2 i (Nat.lt_of_lt_of_le hi p.1)).trans (p.2 i hi)⟩
+
+theorem fresh (h : Heap A) (a : Slot A) : Ext h (store h a) :=
+  ⟨Nat.le_succ _,fun _ hi => ite_eq_right (Nat.ne_of_lt hi)⟩
+
+theorem keep (p : Ext h k) (r : Rep h a u) : Rep k a u := by
+  induction r with
+  | data s => exact .data s
+  | @pair i u v hi _ _ l r =>
+    exact .pair (Nat.lt_of_lt_of_le hi p.1)
+      (by rw [p.2 i (by omega)]; exact l) (by rw [p.2 (i+1) hi]; exact r)
+
+theorem allocate (ra : Rep h a u) (rb : Rep h b v) :
+    Rep (store (store h a) b) (.ptr h.next) (.pair u v) := by
+  have e := later (fresh h a) (fresh (store h a) b)
+  exact .pair (Nat.lt_succ_self _) (by simpa [store] using keep e ra)
+    (by simpa [store] using keep e rb)
+
+theorem read_ok (p : Rep h a u) (d : Bool) :
+    Rep h (load h d a) (u.field d) := by
+  cases p with
+  | data s => exact .data _
+  | pair _ l r => cases d; exact l; exact r
+
+theorem view_ok (p : Rep h a u) : a.view = u.view := by cases p <;> rfl
+theorem pred_ok (p : Rep h a u) : Rep h a.pred u.pred := by cases p <;> exact .data _
+
+-- The source language is first order. Its constructors are the complete
+-- instruction selection rules. In particular, there is no host function call.
+inductive Expr where
+  | root | lit (t : Tag) | field (d : Bool) (e : Expr) | pred (e : Expr)
+  | pair (l r : Expr) | alu (g : Gate) (l r : Expr)
+
+def eval (w : Val A) : Expr → Val A
+  | .root => w
+  | .lit t => atom t
+  | .field b e => (eval w e).field b
+  | .pred e => (eval w e).pred
+  | .pair l r => .pair (eval w l) (eval w r)
+  | .alu g l r => atom (gate g (eval w l).view (eval w r).view)
+
+def emit : Expr → List Instr
+  | .root => [.root]
+  | .lit t => [.lit t]
+  | .field b e => emit e ++ [.read b]
+  | .pred e => emit e ++ [.pred]
+  | .pair l r => emit r ++ emit l ++ [.first,.second]
+  | .alu g l r => emit r ++ emit l ++ [.alu g]
+
+theorem emit_ok (e : Expr) (rom : ROM) (p : Rep h a u) (is : List Instr) (st : List (Slot A)) :
+    ∃ k b, Ext h k ∧ Rep k b (eval u e) ∧
+      run (tick rom) (emit e).length ⟨emit e ++ is,h,a,st⟩ = ⟨is,k,a,b::st⟩ := by
+  induction e generalizing h is st with
+  | root => exact ⟨h,a,same h,p,rfl⟩
+  | lit t => exact ⟨h,_,same h,.data _,rfl⟩
+  | field d e ih =>
+    obtain ⟨k,b,hk,pb,r⟩ := ih p (.read d::is) st
+    refine ⟨k,_,hk,read_ok pb d,?_⟩
+    rw [emit,List.length_append,List.append_assoc,List.cons_append,List.nil_append,run_add,r]; rfl
+  | pred e ih =>
+    obtain ⟨k,b,hk,pb,r⟩ := ih p (.pred::is) st
+    refine ⟨k,_,hk,pred_ok pb,?_⟩
+    rw [emit,List.length_append,List.append_assoc,List.cons_append,List.nil_append,run_add,r]; rfl
+  | pair l r il ir =>
+    obtain ⟨k,b,hk,pb,s⟩ := ir p (emit l ++ .first::.second::is) st
+    obtain ⟨j,c,kj,pc,t⟩ := il (keep hk p) (.first::.second::is) (b::st)
+    refine ⟨_,_,later (later hk kj) (later (fresh j c) (fresh _ b)),allocate pc (keep kj pb),?_⟩
+    simp only [emit,List.length_append,List.append_assoc,List.cons_append,List.nil_append,run_add]
+    rw [s,t]; rfl
+  | alu g l r il ir =>
+    obtain ⟨k,b,hk,pb,s⟩ := ir p (emit l ++ .alu g::is) st
+    obtain ⟨j,c,kj,pc,t⟩ := il (keep hk p) (.alu g::is) (b::st)
+    refine ⟨j,.data (.tag (gate g c.view b.view)),later hk kj,?_,?_⟩
+    · rw [view_ok pb,view_ok pc]; exact .data _
+    simp only [emit,List.length_append,List.append_assoc,List.cons_append,List.nil_append,run_add]
+    rw [s,t]; rfl
+
+inductive Block where
+  | stop
+  | go (pc : PC) (e : Expr)
+  | branch (e : Expr) (yes no : PC)
+
+abbrev Program := PC → Block
+
+def assemble : Block → List Instr
+  | .stop => []
+  | .go q e => emit e ++ [.jump q]
+  | .branch e y n => emit e ++ [.branch y n]
+
+def code (P : Program) : ROM := fun q => assemble (P q)
+
+def step (P : Program) (s : PC × Val A) : PC × Val A :=
+  match P s.1 with
+  | .stop => s
+  | .go q e => (q,eval s.2 e)
+  | .branch e y n => (if emptyTag (eval s.2 e).view then y else n,s.2)
+
+def start (P : Program) (q : PC) (h : Heap A) (a : Slot A) : State A :=
+  ⟨code P q,h,a,[]⟩
+
+theorem block_ok (P : Program) (q : PC) (p : Rep h a u) :
+    ∃ k b, Rep k b (step P (q,u)).2 ∧
+      run (tick (code P)) (code P q).length (start P q h a) =
+        start P (step P (q,u)).1 k b := by
+  cases e : P q with
+  | stop =>
+    refine ⟨h,a,by simpa [step,e] using p,?_⟩
+    simp [start,code,e,assemble,run,step]
+  | go d t =>
+    obtain ⟨k,b,_,s,r⟩ := emit_ok t (code P) p [.jump d] []
+    refine ⟨k,b,by simpa [step,e] using s,?_⟩
+    have z : code P q = emit t ++ [.jump d] := by rw [code,e,assemble]
+    simp only [step,e,start,z,List.length_append,run_add,r]
+    rfl
+  | branch t d f =>
+    obtain ⟨k,b,hk,s,r⟩ := emit_ok t (code P) p [.branch d f] []
+    refine ⟨k,a,by simpa [step,e] using keep hk p,?_⟩
+    have z : code P q = emit t ++ [.branch d f] := by rw [code,e,assemble]
+    simp only [step,e,start,z,List.length_append,run_add,r]
+    rw [← view_ok s]; rfl
+
+theorem simulate {P : Program} {K : Nat} (bd : ∀ q, (code P q).length ≤ K)
+    {s t : PC × Val A} (path : Within (step P) n s t) (p : Rep h a s.2) :
+    ∃ k b, Rep k b t.2 ∧
+      Within (tick (code P)) (K*n) (start P s.1 h a) (start P t.1 k b) := by
+  obtain ⟨i,hi,rfl⟩ := path
+  suffices ∃ k b, Rep k b (run (step P) i s).2 ∧
+      Within (tick (code P)) (K*i) (start P s.1 h a)
+        (start P (run (step P) i s).1 k b) by
+    obtain ⟨k,b,r,g⟩ := this
+    exact ⟨k,b,r,widen g (Nat.mul_le_mul_left _ hi)⟩
+  clear hi
+  induction i generalizing h a s with
+  | zero => exact ⟨h,a,p,0,Nat.zero_le _,rfl⟩
+  | succ i ih =>
+    obtain ⟨k,b,r,g⟩ := block_ok P s.1 p
+    obtain ⟨j,c,v,z⟩ := ih (s:=step P s) r
+    exact ⟨j,c,v,widen (chain (n:=K) ⟨_,bd s.1,g⟩ z) (by rw [Nat.mul_succ,Nat.add_comm]; exact Nat.le_refl _)⟩
+
+-- An allocated pair costs two words. This size counts no sharing.
+def words : Val A → Nat
+  | .data _ => 0
+  | .pair x y => words x + words y + 2
+
+-- Control and scratch space remain bounded even between block boundaries.
+def Space (K : Nat) (s : State A) := s.code.length + s.temp.length ≤ K
+
+theorem step_bounds {rom : ROM} {K : Nat} (bd : ∀ q, (rom q).length ≤ K)
+    (s : State A) (e : Space K s) :
+    Space K (tick rom s) ∧ (tick rom s).mem.next ≤ s.mem.next + 1 := by
+  rcases s with ⟨is,h,x,st⟩
+  simp only [Space,tick] at *
+  split <;> simp_all only [State.mk.injEq] <;>
+    (try simp_all only [List.length_cons,List.length_nil,Nat.add_zero,store]) <;>
+    constructor <;> first | exact True.intro | omega
+
+theorem bounds {rom : ROM} {K : Nat} (bd : ∀ q, (rom q).length ≤ K)
+    (s : State A) (e : Space K s) (i : Nat) :
+    Space K (run (tick rom) i s) ∧ (run (tick rom) i s).mem.next ≤ s.mem.next + i := by
+  induction i generalizing s with
+  | zero => exact ⟨e,Nat.le_refl _⟩
+  | succ i ih =>
+    obtain ⟨u,v⟩ := step_bounds bd s e
+    obtain ⟨j,k⟩ := ih _ u
+    exact ⟨j,by rw [run]; omega⟩
+
+end QP.RAM
+
+/-! ## PrefixProgram -/
+
+/-! The two tree passes are one fixed program with two modes. All frames,
+lists, input nodes, result nodes and intermediate tables use the same
+two-word allocation primitive. The input is the word, cutoff and explicit
+tree. There are no precomputed subtree answers in the input. -/
+namespace QP.RAM
+set_option autoImplicit false
+variable {A B : Type}
+open Expr Phase
+
+def L := Expr.field false
+def R := Expr.field true
+def nilE := lit .nil
+def other := lit (.bit false)
+def args (e x k : Expr) := pair e (pair x k)
+def env := L root
+def arg := L (R root)
+def cont := R (R root)
+def value := L root
+def frame := R (R root)
+def tabRow (x : Expr) := R (L x)
+def nextEnv (e : Expr) := pair (R (L e)) (pred (R e))
+
+-- In the upwards pass the environment is (word pointer, cutoff).
+-- In the downwards pass it also contains the inherited Boolean map.
+def cut : Phase → Expr
+  | .up => L env
+  | .down => R (L env)
+
+def terminal : Phase → Expr
+  | .up => pair (pair (L arg) (lit (.row ⟨true,false,true,false,false⟩))) nilE
+  | .down => pair (pair (L (L arg)) (alu .mark (R env) (tabRow arg))) nilE
+
+def initial : Phase → Expr
+  | .up => pair nilE (alu .seed (L (L env)) nilE)
+  | .down => nilE
+
+def descend : Phase → Expr
+  | .up => nextEnv env
+  | .down => pair (nextEnv (L env))
+      (alu .pass (alu .prepare (R env) (L (L (L env)))) (tabRow (L arg)))
+
+-- A completed list carries the six reductions as a single finite tag
+-- on the way up. On the way down it contains just the output pointers.
+def gather : Phase → Expr
+  | .up => pair (pair (L frame) (L value))
+      (alu .extend (tabRow (L frame)) (R value))
+  | .down => pair (L frame) value
+
+def makeNode : Phase → Expr
+  | .up => pair (pair (L (L (R frame))) (alu .finish (R (L frame)) (R value))) (L value)
+  | .down => pair (pair (L (L (L (R frame)))) other) value
+
+def program : Program
+  | .boot => .go (.visit .up) (args (L root) (R root) (pair nilE (L root)))
+  | .visit p => .branch (cut p) (.leaf p) (.enter p)
+  | .leaf p => .go (.back p) (pair (terminal p) cont)
+  | .enter p => .go (.kids p) (args env (R arg) (pair nilE root))
+  | .kids p => .branch arg (.empty p) (.child p)
+  | .empty p => .go (.give p) (pair (initial p) cont)
+  | .child p => .go (.visit p) (args (descend p) (L arg)
+      (pair other (args env (R arg) cont)))
+  | .back p => .branch (L (R root)) (.done p) (.resume p)
+  | .resume p => .go (.kids p) (args (L frame) (L (R frame))
+      (pair other (pair value (R (R frame)))))
+  | .give p => .branch (L (R root)) (.node p) (.cons p)
+  | .cons p => .go (.give p) (pair (gather p) (R frame))
+  | .node p => .go (.back p) (pair (makeNode p) (R (R frame)))
+  | .done .up => .go (.visit .down) (args (pair frame (lit (.fn (false,true)))) value
+      (pair nilE (alu .gap (tabRow value) nilE)))
+  | .done .down => .go .halt (pair frame value)
+  | .halt => .stop
+
+-- The size is computed from the actual compiled instruction lists.
+theorem block_bound (q : PC) : (code program q).length ≤ 55 := by
+  cases q <;> (try rename_i p; cases p) <;> decide
+
+abbrev nilV : Val A := atom .nil
+abbrev tagV : Val A := atom (.bit false)
+def triple (e x k : Val A) := Val.pair e (.pair x k)
+def call (p : Phase) (e x k : Val A) := (PC.visit p,triple e x k)
+def ret (p : Phase) (y k : Val A) := (PC.back p,Val.pair y k)
+def loop (p : Phase) (e l k : Val A) := (PC.kids p,triple e l k)
+def give (p : Phase) (y k : Val A) := (PC.give p,Val.pair y k)
+def kNode (e x k : Val A) := Val.pair nilV (triple e x k)
+def kHead (e l k : Val A) := Val.pair tagV (triple e l k)
+def kTail (y k : Val A) := Val.pair tagV (.pair y k)
+
+abbrev Path (n : Nat) (x y : PC × Val A) := Within (step program) n x y
+def stopping (p : Phase) (e x k : Val A) :=
+  emptyTag (eval (triple e x k) (cut p)).view
+
+theorem atLeaf (p : Phase) (e x k : Val A) (test : stopping p e x k = true) :
+    Path 2 (call p e x k) (ret p (eval (triple e x k) (terminal p)) k) := by
+  have a : step program (call p e x k) = (.leaf p,triple e x k) := by
+    unfold stopping at test
+    simp only [call,step,program,test,ite_true]
+  exact chain (one a) (one rfl)
+
+theorem atNode (p : Phase) (e x k y : Val A) (test : stopping p e x k = false)
+    {n : Nat} (kids : Path n (loop p e (x.field true) (kNode e x k)) (give p y (kNode e x k))) :
+    Path (2+n+2) (call p e x k)
+      (ret p (eval (.pair y (kNode e x k)) (makeNode p)) k) := by
+  have a : step program (call p e x k) = (.enter p,triple e x k) := by
+    unfold stopping at test
+    simp [call,step,program,test]
+  exact chain (chain (chain (one a) (one rfl)) kids) ⟨2,Nat.le_refl _,rfl⟩
+
+theorem atNil (p : Phase) (e k : Val A) :
+    Path 2 (loop p e nilV k) (give p (eval (triple e nilV k) (initial p)) k) :=
+  ⟨2,Nat.le_refl _,rfl⟩
+
+theorem atCons (p : Phase) (e x l k y z : Val A) {n m : Nat}
+    (hd : Path n (call p (eval (triple e (.pair x l) k) (descend p)) x (kHead e l k))
+      (ret p y (kHead e l k)))
+    (tl : Path m (loop p e l (kTail y k)) (give p z (kTail y k))) :
+    Path (2+n+2+m+2) (loop p e (.pair x l) k)
+      (give p (eval (.pair z (kTail y k)) (gather p)) k) := by
+  exact chain (chain (chain (chain ⟨2,Nat.le_refl _,rfl⟩ hd) ⟨2,Nat.le_refl _,rfl⟩) tl)
+    ⟨2,Nat.le_refl _,rfl⟩
+
+def pack (xs : List (Val A)) := xs.foldr Val.pair nilV
+
+def tree (f : B → Val A) : Tree B → Val A
+  | .node x ts => .pair (f x) (pack (ts.map (tree f)))
+
+def lab (a : A) : Val A := .data (.label a)
+def raw (t : Tree A) := tree lab t
+def table (t : Table A) := tree (fun x => .pair (lab x.1) (atom (.row x.2))) t
+def marked (t : Tree (A × Bool)) := tree (fun x => .pair (lab x.1) (atom (.bit x.2))) t
+
+theorem raw_node (a : A) (ts : List (Tree A)) :
+    raw (.node a ts) = .pair (lab a) (pack (ts.map raw)) := by
+  unfold raw; rw [tree]
+
+theorem table_node (a : A) (b : Row) (ts : List (Table A)) :
+    table (.node (a,b) ts) = .pair (.pair (lab a) (atom (.row b))) (pack (ts.map table)) := by
+  unfold table; rw [tree]
+
+theorem marked_node (a : A) (b : Bool) (ts : List (Tree (A × Bool))) :
+    marked (.node (a,b) ts) = .pair (.pair (lab a) (atom (.bit b))) (pack (ts.map marked)) := by
+  unfold marked; rw [tree]
+
+def context (w : Word) (r : Nat) : Val A :=
+  .pair (pack (w.map (fun c => atom (.role c)))) (.data (.num r))
+def inheritMap (w : Word) (r : Nat) (p : Bits) : Val A :=
+  .pair (context w r) (atom (.fn p))
+def input (w : Word) (r : Nat) (t : Tree A) := Val.pair (context w r) (raw t)
+def output (z : Bool × Tree (A × Bool)) := Val.pair (atom (.bit z.1)) (marked z.2)
+
+def aggregate (c : Role) : List (Table A) → Sums
+  | [] => seed c
+  | t::ts => extend c t.val.2 (aggregate c ts)
+
+theorem fold_cons (u : Bool) (f : B → Bool) (x : B) (xs : List B) :
+    foldQ u (x::xs) f = combine u (f x) (foldQ u xs f) := by
+  cases u <;> simp [foldQ,combine]
+
+theorem aggregate_eq (c : Role) (ts : List (Table A)) :
+    aggregate c ts =
+      ⟨foldQ (mode true c) ts (fun t => t.val.2.tt),
+       foldQ (mode true c) ts (fun t => t.val.2.tf),
+       foldQ (mode false c) ts (fun t => t.val.2.ft),
+       foldQ (mode false c) ts (fun t => t.val.2.ff),
+       ts.any (fun t => t.val.2.gap),ts.all (fun t => t.val.2.gap)⟩ := by
+  induction ts with
+  | nil => cases c <;> rfl
+  | cons t ts ih =>
+    simp only [aggregate,ih,extend,fold_cons,List.any_cons,List.all_cons]
+
+theorem row_ok (c : Role) (r : Nat) (ts : List (Table A)) :
+    finish c (r == 0) (aggregate c ts) = stepRow c r ts := by
+  rw [aggregate_eq]
+  cases r <;> cases c <;> rfl
+
+def batch (c : Role) (ts : List (Table A)) : Val A :=
+  .pair (pack (ts.map table)) (atom (.acc c (aggregate c ts)))
+
+theorem gather_up (c : Role) (t : Table A) (ts : List (Table A)) (k : Val A) :
+    eval (.pair (batch c ts) (kTail (table t) k)) (gather .up) = batch c (t::ts) := by
+  rcases t with ⟨⟨a,b⟩,cs⟩
+  rw [table_node]
+  simp only [batch,List.map_cons,table_node]
+  rfl
+
+-- The machine fuses the six scans. The original list traversal alone
+-- covers all list control, including return and construction of each cell.
+theorem upward (w : Word) (r : Nat) (t : Tree A) (k : Val A) :
+    Path (6*(Cost.up w r t).ticks) (call .up (context w r) (raw t) k)
+      (ret .up (table (Cost.up w r t).val) k) := by
+  induction w generalizing r t k with
+  | nil =>
+    cases t with
+    | node a ts =>
+      rw [raw_node,Cost.up]
+      simp only [table_node,Tree.val]
+      exact widen (atLeaf .up _ _ _ rfl) (by decide)
+  | cons c w ih =>
+    have lists (ts : List (Tree A)) (j : Val A) :
+        Path (6*(Cost.collect (Cost.up w (r-1)) ts).ticks)
+          (loop .up (context (c::w) r) (pack (ts.map raw)) j)
+          (give .up (batch c (Cost.collect (Cost.up w (r-1)) ts).val) j) := by
+      induction ts generalizing j with
+      | nil => exact widen (atNil .up _ _) (by simp [Cost.collect])
+      | cons a ts hl =>
+        let rest := pack (ts.map raw)
+        let y := (Cost.up w (r-1) a).val
+        have g := atCons .up (context (c::w) r) (raw a) rest j (table y) _
+          (ih (r-1) a (kHead (context (c::w) r) rest j)) (hl (kTail (table y) j))
+        rw [gather_up] at g
+        rw [Cost.collect]
+        exact widen g (by dsimp; omega)
+    cases t with
+    | node a ts =>
+      rw [raw_node,Cost.up]
+      simp only [Tree.kids,Tree.val,Cost.row_eq,table_node]
+      let cs := (Cost.collect (Cost.up w (r-1)) ts).val
+      let x := Val.pair (lab a) (pack (ts.map raw))
+      have g := atNode .up (context (c::w) r) x k (batch c cs) rfl
+        (lists ts (kNode (context (c::w) r) x k))
+      rw [← row_ok]
+      exact widen g (by omega)
+
+theorem downward (w : Word) (r : Nat) (hr : r ≤ w.length)
+    (p : Bits) (t : Table A) (k : Val A) :
+    Path (6*(Cost.downPass w r p t).ticks) (call .down (inheritMap w r p) (table t) k)
+      (ret .down (marked (Cost.downPass w r p t).val) k) := by
+  induction r generalizing w p t k with
+  | zero =>
+    rcases t with ⟨⟨a,b⟩,ts⟩
+    rw [table_node,Cost.downPass]
+    simp only [marked_node,Tree.val]
+    exact widen (atLeaf .down _ _ _ rfl) (by decide)
+  | succ r ih =>
+    cases w with
+    | nil => simp at hr
+    | cons c w =>
+      have hr' := Nat.le_of_succ_le_succ hr
+      let f := fun s : Table A => Cost.downPass w r (pass p c s.val.2.gap) s
+      let e : Val A := inheritMap (c::w) (r+1) p
+      have lists (ts : List (Table A)) (j : Val A) :
+          Path (6*(Cost.collect f ts).ticks) (loop .down e (pack (ts.map table)) j)
+            (give .down (pack ((Cost.collect f ts).val.map marked)) j) := by
+        induction ts generalizing j with
+        | nil => exact widen (atNil .down _ _) (by simp [Cost.collect])
+        | cons a ts hl =>
+          rcases a with ⟨⟨v,d⟩,ss⟩
+          let a : Table A := .node (v,d) ss
+          let rest := pack (ts.map table)
+          let y := marked (f a).val
+          have hd := ih w hr' (pass p c d.gap) a (kHead e rest j)
+          have g := atCons .down e (table a) rest j y _ (n:=6*(f a).ticks)
+            (by unfold a at *; rw [table_node] at *; exact hd) (hl (kTail y j))
+          rw [Cost.collect]
+          exact widen g (by dsimp [f,a]; omega)
+      rcases t with ⟨⟨a,b⟩,ts⟩
+      rw [table_node,Cost.downPass]
+      simp only [Tree.kids,Tree.val,marked_node]
+      let x := Val.pair (.pair (lab a) (atom (.row b))) (pack (ts.map table))
+      have g := atNode .down e x k _ rfl (lists ts (kNode e x k))
+      exact widen g (by change 2 + 6*(Cost.collect f ts).ticks + 2 ≤ 6*(1+(Cost.collect f ts).ticks); omega)
+
+theorem passes (w : Word) (r : Nat) (t : Tree A) (hr : r ≤ w.length) :
+    Path (6*(Cost.algorithm w r t).ticks) (.boot,input w r t)
+      (.halt,output (Cost.algorithm w r t).val) := by
+  let e : Val A := context w r
+  let z := (Cost.up w r t).val
+  let y := (Cost.downPass w r (false,true) z).val
+  let k := Val.pair nilV e
+  let j := Val.pair nilV (atom (.bit z.val.2.gap)) (A:=A)
+  have s : Path 1 (.boot,input w r t) (call .up e (raw t) k) := ⟨1,Nat.le_refl _,rfl⟩
+  have a := upward w r t k
+  have b : Path 2 (ret .up (table z) k) (call .down (inheritMap w r (false,true)) (table z) j) := by
+    unfold j
+    rcases z with ⟨⟨v,d⟩,ts⟩
+    rw [table_node]
+    exact ⟨2,Nat.le_refl _,rfl⟩
+  have c := downward w r hr (false,true) z j
+  have d : Path 2 (ret .down (marked y) j) (.halt,output (Cost.algorithm w r t).val) :=
+    ⟨2,Nat.le_refl _,rfl⟩
+  exact widen (chain (chain (chain (chain s a) b) c) d) (by dsimp [Cost.algorithm,z]; omega)
+
+end QP.RAM
+
+/-! ## PrefixTime -/
+
+/-! The word-machine version of Proposition 10. Time is the number of
+iterations of tick, starting with an already supplied explicit input.
+The theorem is uniform over all layouts representing that input. -/
+namespace QP.RAM
+set_option autoImplicit false
+variable {A : Type}
+
+-- Initial layouts exist. A dense layout stores two words per letter,
+-- node and edge, plus the two pairs connecting word, cutoff and root.
+def layout (h : Heap A) : Val A → Heap A × Slot A
+  | .data d => (h,.data d)
+  | .pair x y =>
+    let p := layout h x
+    let q := layout p.1 y
+    (store (store q.1 p.2) q.2,.ptr q.1.next)
+
+theorem layout_ok (v : Val A) (h : Heap A) :
+    let s := layout h v
+    Ext h s.1 ∧ Rep s.1 s.2 v ∧ s.1.next = h.next + words v := by
+  induction v generalizing h with
+  | data d => exact ⟨same h,.data _,rfl⟩
+  | pair l r il ir =>
+    obtain ⟨p,q,a⟩ := il h
+    obtain ⟨d,e,b⟩ := ir (layout h l).1
+    rw [layout]
+    exact ⟨later (later p d) (later (fresh _ _) (fresh _ _)),
+      allocate (keep d q) e,by dsimp only [store,words]; omega⟩
+
+theorem context_words (w : Word) (r : Nat) :
+    words (context (A:=A) w r) = 2*w.length+2 := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    simp only [context,List.map_cons,pack,List.foldr_cons,words,atom,List.length_cons] at *
+    omega
+
+theorem raw_words (w : Word) (t : Tree A) (ht : Proper w t) :
+    words (raw t) = 2*(nodes w t+edges w t) := by
+  induction w generalizing t with
+  | nil =>
+    rcases t with ⟨a,ts⟩
+    change ts = [] at ht
+    subst ts
+    rw [raw_node]; rfl
+  | cons c w ih =>
+    rcases t with ⟨a,ts⟩
+    have lists (xs : List (Tree A)) (hs : ∀ u ∈ xs, Proper w u) :
+        words (pack (xs.map raw)) =
+          2*((xs.map (nodes w)).sum+xs.length+(xs.map (edges w)).sum) := by
+      induction xs with
+      | nil => rfl
+      | cons x us hu =>
+        have k := ih x (hs x (by simp))
+        have z := hu (fun u h => hs u (List.mem_cons_of_mem _ h))
+        simp only [pack,List.map_cons,List.foldr_cons,words,List.sum_cons,List.length_cons] at z ⊢
+        omega
+    rw [Proper] at ht
+    have z := lists ts ht.2
+    rw [raw_node]
+    simp only [words,lab,nodes,edges,Tree.kids]
+    omega
+
+def loadInput (w : Word) (r : Nat) (t : Tree A) := layout blank (input w r t)
+
+theorem input_size (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) :
+    let s := loadInput w r t
+    Rep s.1 s.2 (input w r t) ∧ s.1.next = 2*Cost.inputSize w t + 4 := by
+  obtain ⟨_,a,b⟩ := layout_ok (input w r t) blank
+  refine ⟨a,?_⟩
+  rw [input,words,context_words,raw_words w t ht] at b
+  dsimp only [loadInput,Cost.inputSize,input,blank] at b ⊢
+  omega
+
+theorem unique_rep {h : Heap A} {a : Slot A} {u v : Val A}
+    (p : Rep h a u) (q : Rep h a v) : u = v := by
+  induction p generalizing v with
+  | data d => cases q; rfl
+  | pair _ _ _ il ir =>
+    cases q with
+    | pair _ l r => rw [il l,ir r]
+
+theorem data_ok {h : Heap A} {a : Slot A} {x : Scalar A} (p : Rep h a (.data x)) :
+    a = .data x := by cases p; rfl
+
+-- The machine has no instrumentation field. Its state is
+-- obtained by actually iterating a fixed transition function.
+def execute (h : Heap A) (a : Slot A) (j : Nat) :=
+  run (tick (code program)) j (start program .boot h a)
+
+theorem resources (h : Heap A) (a : Slot A) (j : Nat) :
+    let s := execute h a j
+    s.temp.length ≤ 55 ∧ s.mem.next ≤ h.next + j := by
+  have e := bounds block_bound (start program .boot h a) (by exact block_bound .boot) j
+  exact ⟨Nat.le_trans (Nat.le_add_left _ _) e.1,e.2⟩
+
+theorem instruction_bound (w : Word) (r : Nat) (t : Tree A) (hr : r ≤ w.length)
+    {h : Heap A} {a : Slot A} (enc : Rep h a (input w r t)) :
+    ∃ j ≤ 330*(Cost.algorithm w r t).ticks,
+      let s := execute h a j
+      s.code = [] ∧ s.temp = [] ∧ Rep s.mem s.root (output (Cost.algorithm w r t).val) := by
+  obtain ⟨k,b,d,j,bj,stop⟩ := simulate block_bound (passes w r t hr) enc
+  refine ⟨j,by omega,?_⟩
+  unfold execute
+  rw [stop]
+  exact ⟨rfl,rfl,d⟩
+
+def Valid (t : Tree A) (w : Word) (r : Nat) :=
+  ∀ f : List A → Prop, QP.run (treeScope t) w true (fun xs => f (xs.take r)) →
+    QP.run (treeScope t) w false (fun xs => f (xs.take r))
+
+theorem valid_iff (t : Tree A) (w : Word) (r : Nat) :
+    Valid t w r ↔ ¬ Can (treeScope t) w r := by
+  constructor
+  · rintro h ⟨f,p,q⟩
+    exact q (h f p)
+  · intro h f p
+    exact Classical.byContradiction (fun q => h ⟨f,p,q⟩)
+
+-- The conclusion refers only to the instruction machine, the paper's
+-- input size, unrestricted prefix predicates and the returned marks.
+theorem proposition10 (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) (hr : r ≤ w.length)
+    {h : Heap A} {a : Slot A} (enc : Rep h a (input w r t)) :
+    ∃ j ≤ 3960*(w.length + nodes w t + edges w t),
+      let s := execute h a j
+      s.code = [] ∧ s.temp = [] ∧
+      ∃ (fail : Bool) (marks : Tree (A × Bool)),
+        Rep s.mem s.root (output (fail,marks)) ∧
+        load s.mem false s.root = .data (.tag (.bit fail)) ∧
+        (fail=false ↔ Valid t w r) ∧
+        (fail=true ↔ Gap (treeScope t) w (fun xs => Reads marks (xs.take r) true)) := by
+  obtain ⟨j,bj,stop,empty,rep⟩ := instruction_bound w r t hr enc
+  obtain ⟨b,y,z⟩ := Cost.returned r (covered ht) hr
+  unfold Cost.inputSize at b
+  let out := (Cost.algorithm w r t).val
+  refine ⟨j,by omega,stop,empty,out.1,out.2,rep,?_,?_,z⟩
+  · have hb := read_ok rep false
+    change Rep _ _ (.data (.tag (.bit out.1))) at hb
+    exact data_ok hb
+  · rw [valid_iff,← y]
+    exact Bool.eq_false_iff
+
+end QP.RAM
+
+/-! ## WordBounds -/
+
+/-! Word widths on the packed representation. Identifiers are opaque input
+words. All generated pointers and counters stay within a linear range,
+including during intermediate instructions, before the halt. -/
+namespace QP.RAM
+set_option autoImplicit false
+variable {A : Type}
+
+def small (b : Nat) : Scalar A → Prop
+  | .num n => n ≤ b
+  | _ => True
+
+def sized (b : Nat) : Val A → Prop
+  | .data x => small b x
+  | .pair x y => sized b x ∧ sized b y
+
+def fits (b : Nat) : Slot A → Prop
+  | .ptr i => i ≤ b
+  | .data x => small b x
+
+def bounded (b : Nat) (h : Heap A) := ∀ i, fits b (h.read i)
+def operands (b : Nat) : List (Slot A) → Prop
+  | [] => True
+  | x::xs => fits b x ∧ operands b xs
+def Fits (b : Nat) (s : State A) :=
+  bounded b s.mem ∧ fits b s.root ∧ operands b s.temp
+
+variable {b : Nat} {h : Heap A} {x : Slot A}
+
+theorem store_fits (m : bounded b h) (p : fits b x) : bounded b (store h x) := by
+  intro i
+  simp only [store]
+  split
+  · exact p
+  · exact m i
+
+theorem load_fits (m : bounded b h) (d : Bool) (y : Slot A) : fits b (load h d y) := by
+  cases y with
+  | data => exact True.intro
+  | ptr => exact m _
+
+theorem pred_fits (p : fits b x) : fits b x.pred := by
+  rcases x with (s|i)
+  · cases s <;> simp only [fits,Slot.pred,Scalar.pred,small] at p ⊢ <;> first | trivial | omega
+  · exact True.intro
+
+theorem preserve (rom : ROM) (s : State A) (a : Fits b s) (hn : s.mem.next ≤ b) :
+    Fits b (tick rom s) := by
+  rcases s with ⟨is,h,x,st⟩
+  obtain ⟨m,p,l⟩ := a
+  change bounded b h at m
+  change fits b x at p
+  change operands b st at l
+  change h.next ≤ b at hn
+  cases is with
+  | nil => exact ⟨m,p,l⟩
+  | cons i is =>
+    cases i with
+    | root => exact ⟨m,p,p,l⟩
+    | lit => exact ⟨m,p,True.intro,l⟩
+    | read d =>
+      cases st with
+      | nil => exact ⟨m,p,l⟩
+      | cons y ys => exact ⟨m,p,load_fits m d y,l.2⟩
+    | pred =>
+      cases st with
+      | nil => exact ⟨m,p,l⟩
+      | cons y ys => exact ⟨m,p,pred_fits l.1,l.2⟩
+    | alu =>
+      rcases st with _|⟨y,_|⟨z,ys⟩⟩
+      · exact ⟨m,p,l⟩
+      · exact ⟨m,p,l⟩
+      · exact ⟨m,p,True.intro,l.2.2⟩
+    | first =>
+      cases st with
+      | nil => exact ⟨m,p,l⟩
+      | cons y ys => exact ⟨store_fits m l.1,p,l.2⟩
+    | second =>
+      cases st with
+      | nil => exact ⟨m,p,l⟩
+      | cons y ys => exact ⟨store_fits m l.1,p,Nat.le_trans (Nat.sub_le _ _) hn,l.2⟩
+    | jump =>
+      rcases st with _|⟨y,_|⟨z,ys⟩⟩
+      · exact ⟨m,p,l⟩
+      · exact ⟨m,l.1,True.intro⟩
+      · exact ⟨m,p,l⟩
+    | branch =>
+      rcases st with _|⟨y,_|⟨z,ys⟩⟩
+      · exact ⟨m,p,l⟩
+      · exact ⟨m,p,True.intro⟩
+      · exact ⟨m,p,l⟩
+
+theorem layout_fits (v : Val A) (sv : sized b v) (m : bounded b h)
+    (n : (layout h v).1.next ≤ b) :
+    bounded b (layout h v).1 ∧ fits b (layout h v).2 := by
+  induction v generalizing h with
+  | data s => exact ⟨m,sv⟩
+  | pair x y ix iy =>
+    have f := (layout_ok y (layout h x).1).1.1
+    rw [layout] at n ⊢
+    simp only [store] at n
+    obtain ⟨u,v⟩ := ix sv.1 m (by omega)
+    obtain ⟨w,z⟩ := iy sv.2 u (by omega)
+    exact ⟨store_fits (store_fits w v) z,by dsimp only [fits]; omega⟩
+
+theorem sized_list {B : Type} (f : B → Val A) (ts : List B)
+    (p : ∀ t ∈ ts, sized b (f t)) : sized b (pack (ts.map f)) := by
+  induction ts with
+  | nil => exact True.intro
+  | cons t ts ih => exact ⟨p t (by simp),ih (fun x h => p x (List.mem_cons_of_mem _ h))⟩
+
+theorem sized_input (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) (hr : r ≤ b) :
+    sized b (input w r t) := by
+  refine ⟨⟨sized_list _ _ (fun _ _ => True.intro),hr⟩,?_⟩
+  induction w generalizing t with
+  | nil =>
+    rcases t with ⟨a,ts⟩
+    change ts = [] at ht
+    rw [raw_node,ht]
+    exact ⟨True.intro,True.intro⟩
+  | cons c w ih =>
+    rcases t with ⟨a,ts⟩
+    rw [Proper] at ht
+    rw [raw_node]
+    exact ⟨True.intro,sized_list _ _ (fun u h => ih _ (ht.2 u h))⟩
+
+theorem width (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) (hr : r ≤ w.length)
+    (i : Nat) (hi : i ≤ 3960 * Cost.inputSize w t) :
+    let N := Cost.inputSize w t
+    let x := loadInput w r t
+    let s := execute x.1 x.2 i
+    Fits (3962*N+4) s ∧ s.mem.next ≤ 3962*N+4 ∧ s.temp.length ≤ 55 := by
+  let d := 3962 * Cost.inputSize w t + 4
+  let z := loadInput w r t
+  have size : z.1.next = 2*Cost.inputSize w t+4 := (input_size w r t ht).2
+  have h : r ≤ d := by unfold d Cost.inputSize; omega
+  have m : bounded d z.1 ∧ fits d z.2 :=
+    layout_fits (input w r t) (sized_input _ _ _ ht h) (h:=blank)
+      (fun _ => True.intro) (by change z.1.next ≤ d; unfold d; omega)
+  have bd (j : Nat) (hj : j ≤ 3960 * Cost.inputSize w t) :
+      (execute z.1 z.2 j).mem.next ≤ d := by
+    have := (resources z.1 z.2 j).2
+    unfold d
+    omega
+  refine ⟨?_,bd i hi,(resources z.1 z.2 i).1⟩
+  induction i with
+  | zero => exact ⟨m.1,m.2,True.intro⟩
+  | succ i ih =>
+    have j := Nat.le_trans (Nat.le_succ _) hi
+    change Fits d (run _ (i+1) (start program .boot z.1 z.2))
+    rw [run_add]
+    exact preserve _ _ (ih j) (bd i j)
+
+-- On this canonical layout the only hypotheses are the tree and cutoff
+-- conditions of Proposition 10. Every state through the halt is covered.
+theorem packed (w : Word) (r : Nat) (t : Tree A) (ht : Proper w t) (hr : r ≤ w.length) :
+    let N := w.length + nodes w t + edges w t
+    let x := loadInput w r t
+    x.1.next = 2*N+4 ∧
+    ∃ j ≤ 3960*N,
+      (∀ i ≤ j, let u := execute x.1 x.2 i
+                Fits (3962*N+4) u ∧ u.mem.next ≤ 3962*N+4 ∧ u.temp.length ≤ 55) ∧
+      let s := execute x.1 x.2 j
+      s.code = [] ∧ s.temp = [] ∧
+      ∃ (fail : Bool) (marks : Tree (A × Bool)),
+        Rep s.mem s.root (output (fail,marks)) ∧
+        load s.mem false s.root = .data (.tag (.bit fail)) ∧
+        (fail=false ↔ ∀ f : List A → Prop,
+          QP.run (treeScope t) w true (fun xs => f (xs.take r)) →
+          QP.run (treeScope t) w false (fun xs => f (xs.take r))) ∧
+        (fail=true ↔ Gap (treeScope t) w (fun xs => Reads marks (xs.take r) true)) := by
+  obtain ⟨rep,sz⟩ := input_size w r t ht
+  obtain ⟨j,jb,out⟩ := proposition10 w r t ht hr rep
+  exact ⟨sz,j,jb,fun i hi => width w r t ht hr i (Nat.le_trans hi jb),out⟩
+
+end QP.RAM
+
 #print axioms QP.quant_congr
 #print axioms QP.mono
 #print axioms QP.congrPhi
@@ -3041,3 +4013,54 @@ end QP.Cost
 #print axioms QP.Cost.linear_witness
 #print axioms QP.Cost.prefixLegal
 #print axioms QP.Cost.returned
+#print axioms QP.RAM.run_add
+#print axioms QP.RAM.one
+#print axioms QP.RAM.chain
+#print axioms QP.RAM.widen
+#print axioms QP.RAM.same
+#print axioms QP.RAM.later
+#print axioms QP.RAM.fresh
+#print axioms QP.RAM.keep
+#print axioms QP.RAM.allocate
+#print axioms QP.RAM.read_ok
+#print axioms QP.RAM.view_ok
+#print axioms QP.RAM.pred_ok
+#print axioms QP.RAM.emit_ok
+#print axioms QP.RAM.block_ok
+#print axioms QP.RAM.simulate
+#print axioms QP.RAM.step_bounds
+#print axioms QP.RAM.bounds
+#print axioms QP.RAM.block_bound
+#print axioms QP.RAM.atLeaf
+#print axioms QP.RAM.atNode
+#print axioms QP.RAM.atNil
+#print axioms QP.RAM.atCons
+#print axioms QP.RAM.raw_node
+#print axioms QP.RAM.table_node
+#print axioms QP.RAM.marked_node
+#print axioms QP.RAM.fold_cons
+#print axioms QP.RAM.aggregate_eq
+#print axioms QP.RAM.row_ok
+#print axioms QP.RAM.gather_up
+#print axioms QP.RAM.upward
+#print axioms QP.RAM.downward
+#print axioms QP.RAM.passes
+#print axioms QP.RAM.layout_ok
+#print axioms QP.RAM.context_words
+#print axioms QP.RAM.raw_words
+#print axioms QP.RAM.input_size
+#print axioms QP.RAM.unique_rep
+#print axioms QP.RAM.data_ok
+#print axioms QP.RAM.resources
+#print axioms QP.RAM.instruction_bound
+#print axioms QP.RAM.valid_iff
+#print axioms QP.RAM.proposition10
+#print axioms QP.RAM.store_fits
+#print axioms QP.RAM.load_fits
+#print axioms QP.RAM.pred_fits
+#print axioms QP.RAM.preserve
+#print axioms QP.RAM.layout_fits
+#print axioms QP.RAM.sized_list
+#print axioms QP.RAM.sized_input
+#print axioms QP.RAM.width
+#print axioms QP.RAM.packed
