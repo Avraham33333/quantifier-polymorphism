@@ -1,0 +1,6 @@
+name = "quantifier_polymorphism"
+version = "1.0.0"
+defaultTargets = ["QuantifierPolymorphism"]
+
+[[lean_lib]]
+name = "QuantifierPolymorphism"

@@ -1,0 +1,207 @@
+Lean 4.19.0
+Generated with #print axioms for all 204 named theorems.
+
+QP.quant_congr    propext, Classical.choice, Quot.sound
+QP.mono    propext
+QP.congrPhi    propext
+QP.duality    propext, Classical.choice, Quot.sound
+QP.allExists    propext, Classical.choice, Quot.sound
+QP.allForall    propext, Classical.choice, Quot.sound
+QP.run_nil    none
+QP.run_cons    none
+QP.nested_mono    propext
+QP.run_congr    propext
+QP.ser_zero    propext, Quot.sound
+QP.ser_succ    propext, Classical.choice, Quot.sound
+QP.local_preservation    propext, Classical.choice, Quot.sound
+QP.uniform_preservation    propext, Classical.choice, Quot.sound
+QP.scenario    none
+QP.Open.take    propext, Quot.sound
+QP.closed_eval    propext, Classical.choice, Quot.sound
+QP.width_bound    propext
+QP.gap_up    propext
+QP.gap_down    propext
+QP.bit_eval    propext, Classical.choice, Quot.sound
+QP.atZero    propext, Classical.choice, Quot.sound
+QP.d_of_gap    propext, Classical.choice, Quot.sound
+QP.gap_of_d    propext, Classical.choice, Quot.sound
+QP.fixed_pair    propext, Classical.choice, Quot.sound
+QP.closed_size    propext
+QP.weight_pos    propext, Quot.sound
+QP.d_size    propext, Quot.sound
+QP.w_size    propext, Quot.sound
+QP.depth_pos    propext, Classical.choice, Quot.sound
+QP.depth_start    propext, Classical.choice, Quot.sound
+QP.sub1    propext
+QP.sub2    propext, Quot.sound
+QP.sub3    propext, Quot.sound
+QP.triple_iff    propext, Classical.choice, Quot.sound
+QP.agree_noC    propext, Quot.sound
+QP.top_case    propext, Quot.sound
+QP.forced_false    propext, Quot.sound
+QP.constants    propext, Classical.choice, Quot.sound
+QP.sharpD    propext, Classical.choice, Quot.sound
+QP.least_upper    propext, Classical.choice, Quot.sound
+QP.down_node    none
+QP.force_legal    propext
+QP.force_run    propext
+QP.fork_run    propext, Quot.sound
+QP.path_cons    propext
+QP.line_legal    propext
+QP.line_run    propext
+QP.deadScope    propext, Quot.sound
+QP.kill    propext, Quot.sound
+QP.switches    propext, Classical.choice, Quot.sound
+QP.any_switch    propext, Classical.choice, Quot.sound
+QP.clash_zero    propext, Classical.choice, Quot.sound
+QP.clash    propext, Classical.choice, Quot.sound
+QP.least_support    propext, Classical.choice, Quot.sound
+QP.merge_cover    propext, Quot.sound
+QP.merge_use    propext, Quot.sound
+QP.hard_up    none
+QP.coverage    propext, Classical.choice, Quot.sound
+QP.minimum    propext, Classical.choice, Quot.sound
+QP.noLeft    propext, Classical.choice, Quot.sound
+QP.chain_run    propext, Classical.choice, Quot.sound
+QP.fits_gap    propext, Classical.choice, Quot.sound
+QP.pad    propext, Classical.choice, Quot.sound
+QP.Padding.sizes    propext
+QP.Padding.play_eq    propext, Classical.choice, Quot.sound
+QP.Padding.gap_eq    propext, Classical.choice, Quot.sound
+QP.play_dual    propext, Classical.choice, Quot.sound
+QP.fits_dual    propext, Classical.choice, Quot.sound
+QP.FO.symmetry    propext, Quot.sound
+QP.Small.allV    none
+QP.Small.exV    propext, Classical.choice, Quot.sound
+QP.Small.baseGap    propext, Classical.choice, Quot.sound
+QP.Small.obstruction    propext, Classical.choice, Quot.sound
+QP.unary_boundary    propext, Classical.choice, Quot.sound
+QP.scenario_full    propext, Quot.sound
+QP.conditional    propext, Classical.choice, Quot.sound
+QP.planning    propext, Classical.choice, Quot.sound
+QP.conditioned    propext, Classical.choice, Quot.sound
+QP.tailSerial    propext, Classical.choice, Quot.sound
+QP.complete    propext, Classical.choice, Quot.sound
+QP.reuse    propext, Classical.choice, Quot.sound
+QP.deletion    propext, Quot.sound
+QP.constant_uniform    propext, Classical.choice, Quot.sound
+QP.mnil    none
+QP.mcons    propext
+QP.mm    propext, Classical.choice, Quot.sound
+QP.reach_cons    propext, Quot.sound
+QP.sign_cons    propext, Classical.choice, Quot.sound
+QP.pure_eval    propext, Classical.choice, Quot.sound
+QP.canonical    propext, Classical.choice, Quot.sound
+QP.easy_alt    propext, Classical.choice, Quot.sound
+QP.easy_constant    propext, Classical.choice, Quot.sound
+QP.lift_val    none
+QP.path_ok    propext, Quot.sound
+QP.atom_ok    propext, Quot.sound
+QP.translate_ok    propext, Classical.choice, Quot.sound
+QP.gapFO_ok    propext, Classical.choice, Quot.sound
+QP.positive    propext, Classical.choice, Quot.sound
+QP.easy_def    propext, Classical.choice, Quot.sound
+QP.split_neg    propext, Classical.choice, Quot.sound
+QP.pullTag    none
+QP.q0false    propext, Quot.sound
+QP.q0true    propext, Quot.sound
+QP.q1false    propext, Quot.sound
+QP.q1true    propext, Quot.sound
+QP.q2false    propext, Quot.sound
+QP.q2true    propext, Quot.sound
+QP.q3false    propext, Quot.sound
+QP.q3true    propext, Quot.sound
+QP.q4false    propext, Quot.sound
+QP.q4true    propext, Quot.sound
+QP.q5false    propext, Quot.sound
+QP.q5true    propext, Quot.sound
+QP.q6false    propext, Quot.sound
+QP.q6true    propext, Quot.sound
+QP.q7false    propext, Quot.sound
+QP.q7true    propext, Quot.sound
+QP.q8false    propext, Quot.sound
+QP.q8true    propext, Quot.sound
+QP.q9false    propext, Quot.sound
+QP.q9true    propext, Quot.sound
+QP.q10false    propext, Quot.sound
+QP.q10true    propext, Quot.sound
+QP.q11false    propext, Quot.sound
+QP.q11true    propext, Quot.sound
+QP.q12false    propext, Quot.sound
+QP.q12true    propext, Quot.sound
+QP.q13false    propext, Quot.sound
+QP.q13true    propext, Quot.sound
+QP.q14false    propext, Quot.sound
+QP.q14true    propext, Quot.sound
+QP.reduction    propext, Quot.sound
+QP.hard_reduction    propext, Classical.choice, Quot.sound
+QP.split_reduction    propext, Classical.choice, Quot.sound
+QP.fin_enum    propext
+QP.prod_enum    propext, Quot.sound
+QP.frame_enum    propext, Quot.sound
+QP.unroll    propext, Quot.sound
+QP.frame_gap    propext, Classical.choice, Quot.sound
+QP.Ring.inc_eq    propext, Classical.choice, Quot.sound
+QP.Ring.colors    propext, Classical.choice, Quot.sound
+QP.Ring.parity    propext, Classical.choice, Quot.sound
+QP.Game.Good.flip    propext, Classical.choice, Quot.sound
+QP.Game.largest    propext, Classical.choice, Quot.sound
+QP.Game.reply    propext, Classical.choice, Quot.sound
+QP.Game.extend    propext, Classical.choice, Quot.sound
+QP.Game.atoms    propext, Classical.choice, Quot.sound
+QP.Game.layer    propext, Quot.sound
+QP.Game.transfer    propext, Classical.choice, Quot.sound
+QP.Game.stepScale    propext, Quot.sound
+QP.Game.large    propext, Quot.sound
+QP.Game.matchVar    propext, Classical.choice, Quot.sound
+QP.Game.compareFO    propext, Classical.choice, Quot.sound
+QP.Game.initial    propext, Classical.choice, Quot.sound
+QP.Game.negative    propext, Classical.choice, Quot.sound
+QP.finite_boundary    propext, Classical.choice, Quot.sound
+QP.foldQ_ok    propext, Quot.sound
+QP.Checked.row    none
+QP.row_ok    propext, Quot.sound
+QP.build_val    none
+QP.build_ok    propext, Quot.sound
+QP.compose    none
+QP.mark_val    none
+QP.mark_ok    propext, Classical.choice, Quot.sound
+QP.overhead    propext, Quot.sound
+QP.prefix_algorithm    propext, Classical.choice, Quot.sound
+QP.sat    propext, Quot.sound
+QP.sep_ok    propext, Quot.sound
+QP.test_side    propext, Classical.choice, Quot.sound
+QP.pure_labels    propext, Classical.choice, Quot.sound
+QP.alternatives    propext, Classical.choice, Quot.sound
+QP.tmono    propext, Classical.choice, Quot.sound
+QP.sep_side    propext
+QP.scan_ok    propext, Classical.choice, Quot.sound
+QP.easy_decision    propext, Classical.choice, Quot.sound
+QP.bounded    propext
+QP.below_sum    propext, Quot.sound
+QP.label_bound    propext, Quot.sound
+QP.cone_bounds    propext, Quot.sound
+QP.certifies    propext, Classical.choice, Quot.sound
+QP.polynomial    propext, Quot.sound
+QP.final_value    propext, Classical.choice, Quot.sound
+QP.unique_child    propext, Quot.sound
+QP.covered    propext, Quot.sound
+QP.map_inj    propext, Quot.sound
+QP.Gadget.proper    propext, Quot.sound
+QP.Gadget.realizes    propext, Classical.choice, Quot.sound
+QP.Gadget.base_split    propext, Classical.choice, Quot.sound
+QP.Gadget.sum_constant    propext
+QP.Gadget.zero_total    propext
+QP.Gadget.one_dead    propext, Quot.sound
+QP.Gadget.linear    propext, Quot.sound
+QP.dual_test    propext, Classical.choice, Quot.sound
+QP.dual_bad    propext, Classical.choice, Quot.sound
+QP.dual_proper    propext, Quot.sound
+QP.dual_nodes    propext, Quot.sound
+QP.Plan.exists_plan    none
+QP.Plan.same_val    none
+QP.Plan.proper    propext, Quot.sound
+QP.Plan.preserves    propext, Quot.sound
+QP.Plan.bad    propext, Quot.sound
+QP.Plan.linear    propext, Quot.sound
+QP.hard_tree    propext, Classical.choice, Quot.sound
