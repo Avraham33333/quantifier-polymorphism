@@ -1,0 +1,4 @@
+length 1, trees 4, failures 2, valid 22
+length 2, trees 25, failures 72, valid 603
+length 3, trees 676, failures 8844, valid 64164
+All 73707 cases agree. 8918 admit a separator and 64789 do not.

@@ -9,9 +9,9 @@ def require(ok, reason):
 out = P(sys.argv[1])
 names = list(csv.DictReader(open('audit/names.tsv'),delimiter='\t'))
 index = {n['declaration']: n for n in names}
-require(len(names)==len(index)==291, 'Unexpected number of declarations')
+require(len(names)==len(index)==493, 'Unexpected number of declarations')
 source = sorted([*P('QuantifierPolymorphism').glob('*.lean'), *P('Paper').glob('*.lean')])
-require(len(source)==32,'Unexpected module count')
+require(len(source)==45,'Unexpected module count')
 found = {}
 for p in source:
     txt = p.read_text()
@@ -26,7 +26,7 @@ for row in names:
 require(not found, 'Extra theorems '+repr(found))
 for f in [P('Paper.lean'),P('QuantifierPolymorphism.lean')]:
     require(all(not line.strip() or line.startswith(('import ','--','#print axioms ')) for line in f.read_text().splitlines()), 'Unexpected wrapper code')
-print('Source index covers 291 named theorems in 32 modules.')
+print('Source index covers 493 named theorems in 45 modules.')
 allowed={'propext','Quot.sound','Classical.choice'}
 extra=['DescriptiveComplexity.setSplitting_NP_complete','DescriptiveComplexity.mem_NP_iff_le_ntmAccept','DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept']
 def check_axioms(path, expected):
@@ -45,7 +45,7 @@ rs = check_axioms(out/'Axioms.txt',list(index)+extra)
 require(rs==check_axioms(P('Axioms.txt'),list(index)+extra),'Changed axiom dependencies')
 solo=check_axioms(out/'Standalone.log',[n for n in index if n.startswith('QP.')])
 require(all(rs[n]==v for n,v in solo.items()), 'Standalone audit changed')
-print('Only standard axioms in 291 project theorems and three dependency checks.')
+print('Only standard axioms in 493 project theorems and three dependency checks.')
 print('Axiom classes for project declarations only',collections.Counter(rs[n] for n in index))
 print('Standalone axiom reports agree for',len(solo),'theorems.')
 old = P('audit/v7.types').read_text()
@@ -69,5 +69,6 @@ for file in ['SerialOfficial.log','SerialSecond.log']:
 if (out/'Closure.log').exists():
     s=(out/'Closure.log').read_text()
     require(re.findall(r'^VERIFIED (\S+)$',s,re.M)==list(index)+extra and 'Constructors and recursors match.' in s,'Missing independent replay')
-    print('Lean4Lean replayed all 294 roots from an empty environment.')
+    print('Lean4Lean replayed all 496 roots from an empty environment.')
+require('Exit 0' in (out/'Fresh.log').read_text(),'Missing fresh replay') if (out/'Fresh.log').exists() else None
 print('All requested regression checks passed.')

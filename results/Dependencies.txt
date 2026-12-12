@@ -1,0 +1,32 @@
+Kinds Counter({'thm': 12733, 'def': 5888, 'ctor': 765, 'induct': 539, 'rec': 135, 'other': 4, 'axiom': 3, 'opaque': 2})
+Other ['Quot', 'Quot.mk', 'Quot.lift', 'Quot.ind', 'String.Internal.append', 'Lean.opaqueId']
+Axioms ['propext', 'Quot.sound', 'Classical.choice']
+Verification.finalValues 7996 ['DescriptiveComplexity.setSplitting_NP_complete', 'Verification.transfer']
+Verification.machineBounds 13394 ['DescriptiveComplexity.mem_NP_iff_le_ntmAccept', 'DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept', 'DescriptiveComplexity.setSplitting_NP_complete', 'Verification.transfer']
+QP.Cost.returned 1961 ['QP.Cost.solve_cost', 'QP.fixed_pair']
+GuardLanguage.uniformFO 2822 ['QP.fixed_pair']
+QP.finite_boundary 3495 ['QP.Game.negative']
+QP.unary_boundary 1855 ['QP.Small.obstruction']
+Illustrations.intermediate 9925 ['intermediate_value_uIcc']
+Illustrations.extremes 9990 ['IsCompact.exists_isMaxOn', 'IsCompact.exists_isMinOn']
+['Verification.finalValues', 'Verification.hardOnTrees', 'Verification.transfer', 'DescriptiveComplexity.setSplitting_NP_complete']
+SCC 536 Counter({'ctor': 765, 'induct': 536})
+Cycles with theorems []
+Named theorems in cycle set()
+BitModel.binary_theorem -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.Tape.cook
+BitModel.binary_theorem -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.Tape.tableau_fast
+BitModel.binary_theorem -> BitModel.binary_upper
+BitModel.binary_theorem -> BitModel.uniform_upper
+BitModel.binary_theorem -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.compile_clauses -> BitModel.reduce_clauses
+BitModel.binary_theorem -> BitModel.easy_binary
+BitModel.binary_theorem -> BitModel.split_reduce -> QP.hard_tree
+BitModel.binary_theorem -> BitModel.one_reduction -> QP.Gadget.one_dead
+BitModel.from_tape -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.Tape.cook -> BitModel.Tape.decode_run
+BitModel.from_tape -> BitModel.transfer_binary -> BitModel.Tape.split_hard -> BitModel.Tape.cook -> BitModel.Tape.encode_run
+BitModel.from_tape -> BitModel.split_reduce
+BitModel.from_tape -> BitModel.reduction_bound
+BitModel.Graph.tree_to_structure -> BitModel.Graph.vertex_meaning -> BitModel.Graph.validity_bits
+Sharing.shared_formulas -> Sharing.space_bound
+Sharing.shared_formulas -> Sharing.exact_syntax
+Deletion.delete_unused -> Deletion.values -> FirstOrder.Language.BoundedFormula.realize_restrictFreeVar
+Checked 20069 reachable names from 496 results.
