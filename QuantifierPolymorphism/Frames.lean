@@ -101,14 +101,14 @@ theorem parity (hn : 0<n) : (∃ p : Fin n → Prop, Split incidence p) ↔ n%2=
         intro hi
         have h0 : i<n := by omega
         have a := c ⟨i,h0⟩
-        simp only [next,dif_pos hi] at a
+        simp only [next,dite_eq_left hi] at a
         have b := ih h0
         have : (i+1)%2=0 ↔ ¬i%2=0 := by omega
         grind
     have hl : n-1<n := by omega
     have e := c ⟨n-1,hl⟩
     have k : ¬ n-1+1<n := by omega
-    simp only [next,dif_neg k] at e
+    simp only [next,dite_eq_right k] at e
     have b := alt (n-1) hl
     unfold zero at b
     have : ¬(n-1)%2=0 := by grind

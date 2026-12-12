@@ -42,15 +42,15 @@ theorem merge_cover (n : Nat) {s t w : Word}
               exact ⟨u,hm,h.cons c⟩
             · cases e
               obtain ⟨u,hm,h⟩ := ih n hs ht
-              exact ⟨_,List.mem_append_left _ (List.mem_append_right _ (List.mem_map_of_mem hm)),h.cons₂ c⟩
+              exact ⟨_,List.mem_append_left _ (List.mem_append_right _ (List.mem_map_of_mem hm)),h.cons_cons c⟩
           · cases e
             rcases List.sublist_cons_iff.mp ht with ht|⟨t',e,ht⟩
             · obtain ⟨u,hm,h⟩ := ih n hs ht
-              exact ⟨_,List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem hm)),h.cons₂ c⟩
+              exact ⟨_,List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem hm)),h.cons_cons c⟩
             · cases e
               obtain ⟨u,hm,h⟩ := ih n hs ht
-              refine ⟨_,?_,h.cons₂ c⟩
-              rw [merges,if_pos rfl]
+              refine ⟨_,?_,h.cons_cons c⟩
+              rw [merges,ite_eq_left rfl]
               exact List.mem_append_right _ (List.mem_map_of_mem hm)
 
 inductive Kind where | first | second | third deriving DecidableEq, Repr

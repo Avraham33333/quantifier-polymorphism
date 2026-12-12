@@ -1,0 +1,6 @@
+59,917 prefix tests, including 59,731 exhaustive valuation checks.
+20,088 word and omitted-variable pairs through length eight.
+29,524 words checked for pattern coverage through length nine.
+6,072 edge-family, pattern and predicate cases, each with its dual.
+81 two-decision, two-scenario cases.
+All finite checks passed.

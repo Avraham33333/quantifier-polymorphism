@@ -61,7 +61,7 @@ theorem unary_boundary (w : Word) : UnaryDef w ↔ depth w = 0 := by
   · rintro h A L R ls x n ⟨P,g⟩
     rcases constants h ((fits_gap _ _ _ _ _ n).mp g) with a|a
     · refine ⟨.eq .point .point,(fits_gap _ _ _ _ _ n).mpr ?_⟩
-      simpa [finalP,FO.eval,Term.val,constP] using a
+      simp only [FO.eval,Term.val,eq_self]; exact a
     · refine ⟨.neg (.eq .point .point),(fits_gap _ _ _ _ _ n).mpr ?_⟩
-      simpa [finalP,FO.eval,Term.val,constP] using a
+      simp only [FO.eval,Term.val,eq_self,not_true_eq_false]; exact a
 end QP

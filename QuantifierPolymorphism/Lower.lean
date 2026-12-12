@@ -20,17 +20,17 @@ def fork (A B : BS) := binaryNode (fun _ => True) (fun x => if x then B else A)
 def stop : BS := fun _ _ => False
 
 @[simp] theorem force_legal (G : BS) (p : List Bool) :
-    Legal (force G) (false::p) ↔ Legal G p := by simp [Legal,force,binaryNode,down]
+    Legal (force G) (false::p) ↔ Legal G p := by simp [Legal,force,binaryNode]
 theorem force_run (G : BS) (c : Role) (w : Word) (b : Bool) (P : BP) :
     run (force G) (c::w) b P ↔ run G w b (tailP P false) := by
   rw [run_cons]
-  cases h : mode b c <;> simp [quant,force,binaryNode,down]
+  cases h : mode b c <;> simp [quant,force,binaryNode]
 theorem fork_run (A B : BS) (c : Role) (w : Word) (b : Bool) (P : BP) :
     run (fork A B) (c::w) b P ↔
       if mode b c then run A w b (tailP P false) ∧ run B w b (tailP P true)
       else run A w b (tailP P false) ∨ run B w b (tailP P true) := by
   rw [run_cons]
-  cases h : mode b c <;> simp [quant,fork,binaryNode,down,Bool.forall_bool,Bool.exists_bool]
+  cases h : mode b c <;> simp [quant,fork,binaryNode,Bool.forall_bool,Bool.exists_bool]
 
 def line : Word → BS
   | [] => stop
@@ -39,7 +39,7 @@ def bitsPath (w : Word) := List.replicate w.length false
 @[simp] theorem path_cons (c : Role) (w : Word) : bitsPath (c::w) = false::bitsPath w := by
   simp [bitsPath,List.replicate_succ]
 @[simp] theorem line_legal (w : Word) : Legal (line w) (bitsPath w) := by
-  induction w <;> simp_all [line,Legal,bitsPath,force,binaryNode,down,List.replicate_succ]
+  induction w <;> simp_all [line,Legal,bitsPath,force,binaryNode,List.replicate_succ]
 @[simp] theorem line_run (w : Word) (b : Bool) (P : BP) :
     run (line w) w b P ↔ P (bitsPath w) := by
   induction w generalizing P with

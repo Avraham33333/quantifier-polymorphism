@@ -11,7 +11,7 @@ theorem dual_test (w : Word) (b : Bool) (t : Tree A) (P : A → Bool) :
   | nil => simp [test]
   | cons c w ih =>
     apply Bool.eq_iff_iff.mpr
-    cases c <;> cases b <;> simp [test,mode,foldQ,flip,ih,Classical.not_forall]
+    cases c <;> cases b <;> simp [test,mode,foldQ,flip,ih]
 
 def Bad (w : Word) (t : Tree A) := ∃ P, separates w t P=true
 theorem dual_bad (w : Word) (t : Tree A) : Bad (w.map flip) t ↔ Bad w t := by
@@ -48,7 +48,7 @@ theorem exists_plan {s w : Word} (i : s.Sublist w) :
   | slnil => exact ⟨done,rfl,rfl⟩
   | cons c i ih =>
     obtain ⟨p,rfl,rfl⟩ := ih; exact ⟨skip c p,rfl,rfl⟩
-  | cons₂ c i ih =>
+  | cons_cons c i ih =>
     obtain ⟨p,rfl,rfl⟩ := ih; exact ⟨keep c p,rfl,rfl⟩
 
 @[simp] theorem same_val (p : Plan) (t : Tree A) : (p.insert t).val=t.val := by cases p <;> rfl
@@ -107,10 +107,10 @@ theorem hard_tree (w : Word) (hw : Hard w) :
   refine ⟨k,p,fun A F h => ?_⟩
   dsimp only
   refine ⟨p.proper _ ?_,Nat.le_trans (p.linear _) (Nat.mul_le_mul_left _ ?_),?_⟩
-  · rw [s]; cases d <;> simp only [pattern,if_true,Bool.false_eq_true,if_false,dual_proper]
+  · rw [s]; cases d <;> simp only [pattern,ite_true,Bool.false_eq_true,ite_false,dual_proper]
       <;> exact proper k F h
-  · rw [s]; cases d <;> simp only [pattern,if_true,Bool.false_eq_true,if_false,dual_nodes]
+  · rw [s]; cases d <;> simp only [pattern,ite_true,Bool.false_eq_true,ite_false,dual_nodes]
       <;> exact linear k F
-  · rw [p.bad,s]; cases d <;> simp only [pattern,if_true,Bool.false_eq_true,if_false,dual_bad]
+  · rw [p.bad,s]; cases d <;> simp only [pattern,ite_true,Bool.false_eq_true,ite_false,dual_bad]
       <;> exact base_split k F
 end QP

@@ -82,7 +82,7 @@ theorem proper (k : Kind) (F : List (List A)) (h : Well F) :
   have l : (F.map (@edge A)).Nodup := map_inj (by simp) h.2.1
   have u (e) (he : e∈F) : (e.map (@pt A)).Nodup := map_inj (by simp) (h.2.2 e he).2
   cases k <;> simp [Proper,base,gadget,direct,edgeNode,forced,leaf,distinguished,extra,
-    kids,val,List.map_map,Function.comp_def,List.nodup_cons,l,u] <;> exact u
+    kids,val,List.map_map,Function.comp_def,List.nodup_cons,l] <;> exact u
 
 def Splits (F : List (List A)) (P : A → Bool) :=
   (∀ e ∈ F, ∃ u∈e, P u=true) ∧ ¬∃ e∈F, ∀ u∈e, P u=true
@@ -119,11 +119,11 @@ theorem one_dead (F : List (List A)) (h : Well F) :
   simp [deadEnds,base,gadget,distinguished,extra,kids,edgeNode,direct,forced,leaf,
     List.map_map,Function.comp_def,sum_constant]
 
-  have j (f : A → T A) :
-      (F.map (fun x => if (x.map f).isEmpty then 1 else 0)).sum=0 := by
+  have j :
+      (F.map (fun x => if x = [] then 1 else 0)).sum=0 := by
     apply zero_total; intro e i; have := (h.2.2 e i).1
     cases e <;> simp_all
-  rw [j,j]
+  rw [j]
 
 def input (F : List (List A)) := 1+F.length+(F.map List.length).sum
 theorem linear (k : Kind) (F : List (List A)) :

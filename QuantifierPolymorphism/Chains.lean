@@ -56,7 +56,7 @@ theorem pad {s t : Word} (idle : L) (v : List L) (h : s.Sublist t)
   | cons c h ih =>
     obtain ⟨z,hz⟩ := ih v len
     exact ⟨_,.skip c hz⟩
-  | cons₂ c h ih =>
+  | cons_cons c h ih =>
     cases v with
     | nil => simp at len
     | cons a v =>

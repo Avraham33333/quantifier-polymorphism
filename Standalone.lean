@@ -62,7 +62,7 @@ theorem allExists (G : Scope α) (n : Nat) (P : Target α) :
   induction n generalizing G P with
   | zero => simp [Phi, Legal]
   | succ n ih =>
-    simp only [List.replicate_succ, Phi, quant, Bool.false_eq_true, if_false, ih]
+    simp only [List.replicate_succ, Phi, quant, Bool.false_eq_true, ite_false, ih]
     constructor
     · rintro ⟨x,h,p,hp,hl,hP⟩
       exact ⟨x::p, by simp [hp], ⟨h,hl⟩,hP⟩
@@ -180,7 +180,7 @@ theorem uniform_preservation (G : Scope α) (m : Nat) :
       have f (x) (hx : G [] x) := ih (down G x) (tailP P x)
         (fun i hi => (ser_succ _ _).mp (h (i+1) (by simpa using hi)) x hx)
       obtain ⟨x,hx⟩ := (ser_zero _).mp (h 0 (by simp))
-      cases c <;> simp only [Gap,run_cons,quant,mode,if_true,Bool.false_eq_true,if_false] at *
+      cases c <;> simp only [Gap,run_cons,quant,mode,ite_true,Bool.false_eq_true,ite_false] at *
         <;> grind
 
 theorem scenario {X S : Type} (A B : X → S → Prop) :
@@ -311,8 +311,8 @@ theorem d_of_gap {G : Scope α} {w : Word} {r : Nat} {P : Target α}
   | zero =>
     rw [atZero]
     by_cases b : P []
-    · left; simpa [constP,b] using h
-    · right; simpa [constP,b] using h
+    · left; unfold constP; simpa [b] using h
+    · right; unfold constP; simpa [b] using h
   | succ r ih =>
     cases w with
     | nil => simp [Gap] at h
@@ -325,7 +325,7 @@ theorem d_of_gap {G : Scope α} {w : Word} {r : Nat} {P : Target α}
       | U =>
         rw [D,Test.holds,closed_eval]
         refine ⟨gap_up a, ?_⟩
-        simp only [run_cons,mode,quant,if_true,Classical.not_forall,not_imp] at b
+        simp only [run_cons,mode,quant,ite_true,Classical.not_forall] at b
         obtain ⟨x,hx,no⟩ := b
         exact ⟨x,hx,sub x ⟨a x hx,no⟩⟩
       | E =>
@@ -343,7 +343,7 @@ theorem gap_of_d {G : Scope α} {w : Word} {r : Nat}
     change Gap G w (constP ((sameBit true w).holds G))
     rw [bit_eval]
     rw [atZero] at h
-    simp only [Bool.true_eq, eq_self] at *
+    simp only [eq_self] at *
     by_cases b : Gap G w (constP True)
     · simp [b]
     · simpa [b] using h.resolve_left b
@@ -569,7 +569,7 @@ theorem sharpD {G : Scope α} {w : Word} {P : Target α} (g : Gap G w P) :
       | U =>
         rw [D,Test.holds,closed_eval]
         refine ⟨gap_up a, ?_⟩
-        simp only [run_cons,mode,quant,if_true,Classical.not_forall,not_imp] at b
+        simp only [run_cons,mode,quant,ite_true,Classical.not_forall] at b
         obtain ⟨x,hx,no⟩ := b
         exact ⟨x,hx,ih (G:=down G x) (P:=tailP P x) ⟨a x hx,no⟩⟩
       | E =>
@@ -622,17 +622,17 @@ def fork (A B : BS) := binaryNode (fun _ => True) (fun x => if x then B else A)
 def stop : BS := fun _ _ => False
 
 @[simp] theorem force_legal (G : BS) (p : List Bool) :
-    Legal (force G) (false::p) ↔ Legal G p := by simp [Legal,force,binaryNode,down]
+    Legal (force G) (false::p) ↔ Legal G p := by simp [Legal,force,binaryNode]
 theorem force_run (G : BS) (c : Role) (w : Word) (b : Bool) (P : BP) :
     run (force G) (c::w) b P ↔ run G w b (tailP P false) := by
   rw [run_cons]
-  cases h : mode b c <;> simp [quant,force,binaryNode,down]
+  cases h : mode b c <;> simp [quant,force,binaryNode]
 theorem fork_run (A B : BS) (c : Role) (w : Word) (b : Bool) (P : BP) :
     run (fork A B) (c::w) b P ↔
       if mode b c then run A w b (tailP P false) ∧ run B w b (tailP P true)
       else run A w b (tailP P false) ∨ run B w b (tailP P true) := by
   rw [run_cons]
-  cases h : mode b c <;> simp [quant,fork,binaryNode,down,Bool.forall_bool,Bool.exists_bool]
+  cases h : mode b c <;> simp [quant,fork,binaryNode,Bool.forall_bool,Bool.exists_bool]
 
 def line : Word → BS
   | [] => stop
@@ -641,7 +641,7 @@ def bitsPath (w : Word) := List.replicate w.length false
 @[simp] theorem path_cons (c : Role) (w : Word) : bitsPath (c::w) = false::bitsPath w := by
   simp [bitsPath,List.replicate_succ]
 @[simp] theorem line_legal (w : Word) : Legal (line w) (bitsPath w) := by
-  induction w <;> simp_all [line,Legal,bitsPath,force,binaryNode,down,List.replicate_succ]
+  induction w <;> simp_all [line,Legal,bitsPath,force,binaryNode,List.replicate_succ]
 @[simp] theorem line_run (w : Word) (b : Bool) (P : BP) :
     run (line w) w b P ↔ P (bitsPath w) := by
   induction w generalizing P with
@@ -839,15 +839,15 @@ theorem merge_cover (n : Nat) {s t w : Word}
               exact ⟨u,hm,h.cons c⟩
             · cases e
               obtain ⟨u,hm,h⟩ := ih n hs ht
-              exact ⟨_,List.mem_append_left _ (List.mem_append_right _ (List.mem_map_of_mem hm)),h.cons₂ c⟩
+              exact ⟨_,List.mem_append_left _ (List.mem_append_right _ (List.mem_map_of_mem hm)),h.cons_cons c⟩
           · cases e
             rcases List.sublist_cons_iff.mp ht with ht|⟨t',e,ht⟩
             · obtain ⟨u,hm,h⟩ := ih n hs ht
-              exact ⟨_,List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem hm)),h.cons₂ c⟩
+              exact ⟨_,List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem hm)),h.cons_cons c⟩
             · cases e
               obtain ⟨u,hm,h⟩ := ih n hs ht
-              refine ⟨_,?_,h.cons₂ c⟩
-              rw [merges,if_pos rfl]
+              refine ⟨_,?_,h.cons_cons c⟩
+              rw [merges,ite_eq_left rfl]
               exact List.mem_append_right _ (List.mem_map_of_mem hm)
 
 inductive Kind where | first | second | third deriving DecidableEq, Repr
@@ -956,7 +956,7 @@ theorem pad {s t : Word} (idle : L) (v : List L) (h : s.Sublist t)
   | cons c h ih =>
     obtain ⟨z,hz⟩ := ih v len
     exact ⟨_,.skip c hz⟩
-  | cons₂ c h ih =>
+  | cons_cons c h ih =>
     cases v with
     | nil => simp at len
     | cons a v =>
@@ -1109,9 +1109,9 @@ theorem unary_boundary (w : Word) : UnaryDef w ↔ depth w = 0 := by
   · rintro h A L R ls x n ⟨P,g⟩
     rcases constants h ((fits_gap _ _ _ _ _ n).mp g) with a|a
     · refine ⟨.eq .point .point,(fits_gap _ _ _ _ _ n).mpr ?_⟩
-      simpa [finalP,FO.eval,Term.val,constP] using a
+      simp only [FO.eval,Term.val,eq_self]; exact a
     · refine ⟨.neg (.eq .point .point),(fits_gap _ _ _ _ _ n).mpr ?_⟩
-      simpa [finalP,FO.eval,Term.val,constP] using a
+      simp only [FO.eval,Term.val,eq_self,not_true_eq_false]; exact a
 end QP
 
 /-! ## Applications -/
@@ -1311,7 +1311,7 @@ theorem pure_eval (R : Rel A) (w : Word) (b : Bool) (x : A) (P : A → Prop)
   | cons c w ih =>
     simp [pureBlock] at h
     rw [sign_cons,h.1]
-    simp only [quant,beq_self_eq_true,if_true,List.length_cons,reach_cons,ih _ h.2]
+    simp only [quant,beq_self_eq_true,ite_true,List.length_cons,reach_cons,ih _ h.2]
     constructor
     · rintro k z ⟨y,r,t⟩; exact k y r z t
     · exact fun k y r z t => k z ⟨y,r,t⟩
@@ -1329,18 +1329,18 @@ theorem canonical (R : Rel A) (w : Word) (b : Bool) (x : A) (P : A → Prop)
         intro d hd
         cases b <;> cases c <;> cases d <;>
           simp [block,mode,LAlt,RAlt,sub2] at * <;> grind
-      rw [lengthBlock,if_pos e]
+      rw [lengthBlock,ite_eq_left e]
       refine ⟨x,(pure_eval _ _ _ _ _ p).mpr ?_,(pure_eval _ _ _ _ _ p).mp g⟩
       intro z hz; cases b <;> simp_all [sign]
     · have h' : block b w := by
         cases b <;> simp [block,LAlt,RAlt,sub2] at * <;> grind
       rw [sign_cons] at g
-      simp only [quant,beq_iff_eq,e,if_false] at g
+      simp only [quant,beq_iff_eq,e,ite_false] at g
       obtain ⟨y,r,gy⟩ := g
       obtain ⟨v,k,l⟩ := ih y h' gy
-      rw [lengthBlock,if_neg e]
+      rw [lengthBlock,ite_eq_right e]
       refine ⟨v,?_,l⟩
-      rw [sign_cons]; simp only [quant,beq_iff_eq,e,if_false]
+      rw [sign_cons]; simp only [quant,beq_iff_eq,e,ite_false]
       exact ⟨y,r,k⟩
 
 theorem easy_alt (R : Rel A) (w : Word) (b : Bool) (x : A) (h : block b w) :
@@ -1497,94 +1497,94 @@ def step (F : Rel A) : Stage → Rel (State A)
   ⟨fun h b => h t b rfl,by rintro h a b rfl; exact h b⟩
 @[local simp] theorem q0false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F start (root,x)) P ↔ P (star,x) ∨ (∃ y, P (edge,y)) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,or_and_right,exists_or,and_assoc,exists_and_left]
 @[local simp] theorem q0true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F start (root,x)) P ↔ P (star,x) ∧ (∀ y, P (edge,y)) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp,or_imp,forall_and]
 @[local simp] theorem q1false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F branch (star,x)) P ↔ (∃ y, P (hEdge,y)) ∨ P (extra,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,or_and_right,exists_or,and_assoc,exists_and_left]
 @[local simp] theorem q1true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F branch (star,x)) P ↔ (∀ y, P (hEdge,y)) ∧ P (extra,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp,or_imp,forall_and]
 @[local simp] theorem q2false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F branch (edge,x)) P ↔ ∃ y, F x y ∧ P (vertex,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q2true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F branch (edge,x)) P ↔ ∀ y, F x y → P (vertex,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q3false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .first) (hEdge,x)) P ↔ ∃ y, F x y ∧ P (copy,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q3true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .first) (hEdge,x)) P ↔ ∀ y, F x y → P (copy,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q4false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .first) (extra,x)) P ↔ P (dead,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q4true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .first) (extra,x)) P ↔ P (dead,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q5false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .first) (vertex,x)) P ↔ P (copy,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q5true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .first) (vertex,x)) P ↔ P (copy,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q6false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .second) (hEdge,x)) P ↔ P (delay,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q6true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .second) (hEdge,x)) P ↔ P (delay,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q7false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .second) (extra,x)) P ↔ False := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step]
 @[local simp] theorem q7true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .second) (extra,x)) P ↔ True := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step]
 @[local simp] theorem q8false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .second) (vertex,x)) P ↔ P (copy,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q8true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .second) (vertex,x)) P ↔ P (copy,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q9false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .third) (hEdge,x)) P ↔ ∃ y, F x y ∧ P (copy,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q9true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .third) (hEdge,x)) P ↔ ∀ y, F x y → P (copy,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q10false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .third) (extra,x)) P ↔ P (dead,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q10true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .third) (extra,x)) P ↔ P (dead,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q11false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F (mid .third) (vertex,x)) P ↔ P (copy,x) ∨ P (dead,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,or_and_right,exists_or,and_assoc,exists_and_left]
 @[local simp] theorem q11true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F (mid .third) (vertex,x)) P ↔ P (copy,x) ∧ P (dead,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp,or_imp,forall_and]
 @[local simp] theorem q12false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F last (copy,x)) P ↔ P (out,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q12true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F last (copy,x)) P ↔ P (out,x) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q13false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F last (delay,x)) P ↔ ∃ y, F x y ∧ P (out,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.exists,and_assoc,exists_and_left]
 @[local simp] theorem q13true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F last (delay,x)) P ↔ ∀ y, F x y → P (out,y) := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step,Prod.forall,and_imp]
 @[local simp] theorem q14false (F : Rel A) (x : A) (P : State A → Prop) :
     quant false (step F last (dead,x)) P ↔ False := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step]
 @[local simp] theorem q14true (F : Rel A) (x : A) (P : State A → Prop) :
     quant true (step F last (dead,x)) P ↔ True := by
-  simp [quant,step,Prod.exists,Prod.forall,and_imp,or_imp,or_and_right,exists_or,forall_and,and_assoc,exists_and_left]
+  simp [quant,step]
 theorem reduction (F : Rel A) (o : A) (k : Kind) (P : State A → Prop) :
     Fits (step F) (steps k) (base k) (root,o) P ↔ Split F (fun u => P (out,u)) := by
   cases k <;> simp [Fits,steps,base,play,mode,Split,-not_exists]
@@ -1716,14 +1716,14 @@ theorem parity (hn : 0<n) : (∃ p : Fin n → Prop, Split incidence p) ↔ n%2=
         intro hi
         have h0 : i<n := by omega
         have a := c ⟨i,h0⟩
-        simp only [next,dif_pos hi] at a
+        simp only [next,dite_eq_left hi] at a
         have b := ih h0
         have : (i+1)%2=0 ↔ ¬i%2=0 := by omega
         grind
     have hl : n-1<n := by omega
     have e := c ⟨n-1,hl⟩
     have k : ¬ n-1+1<n := by omega
-    simp only [next,dif_neg k] at e
+    simp only [next,dite_eq_right k] at e
     have b := alt (n-1) hl
     unfold zero at b
     have : ¬(n-1)%2=0 := by grind
@@ -1952,7 +1952,7 @@ theorem foldQ_ok (u : Bool) (ts : List B) (p : B → Bool) (G : A → Prop)
     (q : A → Prop) (v : B → A) (e : ∀ x, G x ↔ ∃ s ∈ ts, v s=x)
     (h : ∀ s ∈ ts, p s=true ↔ q (v s)) :
     foldQ u ts p=true ↔ quant u G q := by
-  cases u <;> simp only [foldQ,quant,if_true,Bool.false_eq_true,if_false,
+  cases u <;> simp only [foldQ,quant,ite_true,Bool.false_eq_true,ite_false,
     List.all_eq_true,List.any_eq_true]
   · constructor
     · rintro ⟨s,hs,g⟩; exact ⟨_,(e _).mpr ⟨_,hs,rfl⟩,(h _ hs).mp g⟩
@@ -2017,14 +2017,14 @@ theorem row_ok (c : Role) (w : Word) (r : Nat) (G : Scope A) (ts : List (Table A
   · intro b k; cases b <;> cases k <;> exact f _ _
   · have a := m false
     have b := m true
-    simp only [foldQ,Bool.false_eq_true,if_false,if_true] at a b
+    simp only [foldQ,Bool.false_eq_true,ite_false,ite_true] at a b
     cases r with
     | zero =>
-      simp only [stepRow,if_true,D,sameBit,Test.holds,Bool.or_eq_true,Bool.and_eq_true,
+      simp only [stepRow,ite_true,D,sameBit,Test.holds,Bool.or_eq_true,Bool.and_eq_true,
         Bool.not_eq_true',Bool.eq_false_iff,ne_eq,f]
     | succ r =>
       simp only [Nat.succ_sub_one] at a b
-      cases c <;> simp only [stepRow,Nat.succ_ne_zero,if_false,D,Test.holds,
+      cases c <;> simp only [stepRow,Nat.succ_ne_zero,ite_false,D,Test.holds,
         Bool.and_eq_true,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,f,a,b]
 
 @[simp] theorem build_val (w : Word) (r : Nat) (t : Tree A) : (build w r t).val.1=t.val := by
@@ -2034,7 +2034,7 @@ theorem build_ok {w : Word} {G : Scope A} {t : Tree A} (r : Nat) (h : Covers G w
   induction w generalizing G r t with
   | nil =>
     cases r <;> simp [Checked,build,Tree.val,Row.ok,Row.read,D,Test.holds,sameBit,
-      closed,constP] <;> intros <;> split <;> simp
+      closed] <;> intros <;> split <;> simp
   | cons c w ih =>
     rw [Covers] at h
     have e (x) : G [] x ↔ ∃ s ∈ t.kids.map (build w (r-1)), s.val.1=x := by
@@ -2208,7 +2208,7 @@ theorem test_side (w : Word) (b : Bool) (t : Tree A) (c : Role) (p : A → Bool)
     test (c::w) b t p=b ↔
     if mode b c=b then ∀ u∈t.kids, test w b u p=b else ∃ u∈t.kids, test w b u p=b := by
   cases c <;> cases b <;> simp [test,mode,foldQ,List.all_eq_true,List.any_eq_true,
-    Classical.not_forall]
+]
 
 theorem pure_labels {b : Bool} {w : Word} (t : Tree A) (p : A → Bool) (h : pureBlock b w) :
     test w b t p=b ↔ ∀ x ∈ labels w t, p x=b := by
@@ -2216,7 +2216,7 @@ theorem pure_labels {b : Bool} {w : Word} (t : Tree A) (p : A → Bool) (h : pur
   | nil => simp [test,labels]
   | cons c w ih =>
     simp [pureBlock] at h
-    rw [test_side,if_pos h.1]
+    rw [test_side,ite_eq_left h.1]
     simp only [labels,List.mem_flatMap,ih _ h.2]
     exact ⟨fun f _ ⟨s,j,i⟩ => f s j _ i,fun f s j x i => f x ⟨s,j,i⟩⟩
 
@@ -2233,7 +2233,7 @@ theorem alternatives {b : Bool} {w : Word} (t : Tree A) (p : A → Bool) (h : bl
       simp [cones,e,pure_labels t p k]
     · have h' : block b w := by
         cases b <;> simp [block,LAlt,RAlt,sub2] at * <;> grind
-      rw [test_side,if_neg e,cones,if_neg e]
+      rw [test_side,ite_eq_right e,cones,ite_eq_right e]
       simp only [ih _ h',List.mem_flatMap]
       constructor
       · rintro ⟨s,j,l,i,u⟩; exact ⟨l,⟨s,j,i⟩,u⟩
@@ -2247,7 +2247,7 @@ theorem tmono {b : Bool} {w : Word} {t : Tree A} {p q : A → Bool}
     have aux (s) (hs : s∈t.kids) :=
       ih (t:=s) (fun x hx => h x (List.mem_flatMap.mpr ⟨s,hs,hx⟩))
     rw [test_side] at g ⊢
-    split <;> rename_i h' <;> simp only [h',if_true,if_false] at g
+    split <;> rename_i h' <;> simp only [h',ite_true,ite_false] at g
     · exact fun s hs => aux s hs (g s hs)
     · obtain ⟨s,j,i⟩ := g; exact ⟨s,j,aux s j i⟩
 
@@ -2295,7 +2295,7 @@ theorem easy_decision {G : Scope A} {w : Word} {t : Tree A} (hc : Covers G w t)
     constructor
     · rintro (l|l) <;> exact ⟨_,l⟩
     · rintro ⟨p,g⟩
-      simp only [sep_ok hc,finalP,Bool.false_eq_true] at *
+      simp only [sep_ok hc,Bool.false_eq_true] at *
       exact constants u g
 
 theorem bounded {B : Type} {f g : B → Nat} (ts : List B)
@@ -2469,7 +2469,7 @@ theorem proper (k : Kind) (F : List (List A)) (h : Well F) :
   have l : (F.map (@edge A)).Nodup := map_inj (by simp) h.2.1
   have u (e) (he : e∈F) : (e.map (@pt A)).Nodup := map_inj (by simp) (h.2.2 e he).2
   cases k <;> simp [Proper,base,gadget,direct,edgeNode,forced,leaf,distinguished,extra,
-    kids,val,List.map_map,Function.comp_def,List.nodup_cons,l,u] <;> exact u
+    kids,val,List.map_map,Function.comp_def,List.nodup_cons,l] <;> exact u
 
 def Splits (F : List (List A)) (P : A → Bool) :=
   (∀ e ∈ F, ∃ u∈e, P u=true) ∧ ¬∃ e∈F, ∀ u∈e, P u=true
@@ -2506,11 +2506,11 @@ theorem one_dead (F : List (List A)) (h : Well F) :
   simp [deadEnds,base,gadget,distinguished,extra,kids,edgeNode,direct,forced,leaf,
     List.map_map,Function.comp_def,sum_constant]
 
-  have j (f : A → T A) :
-      (F.map (fun x => if (x.map f).isEmpty then 1 else 0)).sum=0 := by
+  have j :
+      (F.map (fun x => if x = [] then 1 else 0)).sum=0 := by
     apply zero_total; intro e i; have := (h.2.2 e i).1
     cases e <;> simp_all
-  rw [j,j]
+  rw [j]
 
 def input (F : List (List A)) := 1+F.length+(F.map List.length).sum
 theorem linear (k : Kind) (F : List (List A)) :
@@ -2534,7 +2534,7 @@ theorem dual_test (w : Word) (b : Bool) (t : Tree A) (P : A → Bool) :
   | nil => simp [test]
   | cons c w ih =>
     apply Bool.eq_iff_iff.mpr
-    cases c <;> cases b <;> simp [test,mode,foldQ,flip,ih,Classical.not_forall]
+    cases c <;> cases b <;> simp [test,mode,foldQ,flip,ih]
 
 def Bad (w : Word) (t : Tree A) := ∃ P, separates w t P=true
 theorem dual_bad (w : Word) (t : Tree A) : Bad (w.map flip) t ↔ Bad w t := by
@@ -2571,7 +2571,7 @@ theorem exists_plan {s w : Word} (i : s.Sublist w) :
   | slnil => exact ⟨done,rfl,rfl⟩
   | cons c i ih =>
     obtain ⟨p,rfl,rfl⟩ := ih; exact ⟨skip c p,rfl,rfl⟩
-  | cons₂ c i ih =>
+  | cons_cons c i ih =>
     obtain ⟨p,rfl,rfl⟩ := ih; exact ⟨keep c p,rfl,rfl⟩
 
 @[simp] theorem same_val (p : Plan) (t : Tree A) : (p.insert t).val=t.val := by cases p <;> rfl
@@ -2630,15 +2630,202 @@ theorem hard_tree (w : Word) (hw : Hard w) :
   refine ⟨k,p,fun A F h => ?_⟩
   dsimp only
   refine ⟨p.proper _ ?_,Nat.le_trans (p.linear _) (Nat.mul_le_mul_left _ ?_),?_⟩
-  · rw [s]; cases d <;> simp only [pattern,if_true,Bool.false_eq_true,if_false,dual_proper]
+  · rw [s]; cases d <;> simp only [pattern,ite_true,Bool.false_eq_true,ite_false,dual_proper]
       <;> exact proper k F h
-  · rw [s]; cases d <;> simp only [pattern,if_true,Bool.false_eq_true,if_false,dual_nodes]
+  · rw [s]; cases d <;> simp only [pattern,ite_true,Bool.false_eq_true,ite_false,dual_nodes]
       <;> exact linear k F
-  · rw [p.bad,s]; cases d <;> simp only [pattern,if_true,Bool.false_eq_true,if_false,dual_bad]
+  · rw [p.bad,s]; cases d <;> simp only [pattern,ite_true,Bool.false_eq_true,ite_false,dual_bad]
       <;> exact base_split k F
 end QP
 
--- Audit each named theorem, including auxiliary facts.
+/-! ## Cost -/
+
+/- A costed evaluator for the unit-cost model of Section 6. A node id, a
+   child-list pointer, a remaining depth, a word pointer and a label fit in
+   one word each. The fixed records (a row, a pair of bits) have constant size.
+   Each nonrecursive transition below is one unit, including its bounded
+   field accesses, arithmetic, branches and record construction. The total
+   counter is instrumentation. No operation on an unbounded list is atomic. -/
+namespace QP.Cost
+open QP.Role
+set_option autoImplicit false
+variable {A B : Type}
+
+structure Run (A : Type) where
+  val : A
+  ticks : Nat
+
+/-- Invoke the callback once per child. Include the empty-list test. -/
+def collect (f : A → Run B) : List A → Run (List B)
+  | [] => ⟨[],1⟩
+  | x::xs =>
+    let a := f x
+    let b := collect f xs
+    ⟨a.val::b.val,1+a.ticks+b.ticks⟩
+
+theorem mapped (xs : List A) (f : A → Run B) (g : A → B) (h : ∀ x, (f x).val=g x) :
+    (collect f xs).val=xs.map g := by
+  induction xs <;> simp_all [collect]
+
+theorem paid (xs : List A) (f : A → Run B) (k : Nat) (n e : A → Nat)
+    (h : ∀ x, (f x).ticks ≤ k*(n x + e x)) :
+    (collect f xs).ticks ≤ 1+xs.length+k*((xs.map n).sum+(xs.map e).sum) := by
+  induction xs with
+  | nil => simp [collect]
+  | cons x xs ih =>
+    have t := h x
+    simp only [collect,List.length_cons,List.map_cons,List.sum_cons,Nat.mul_add] at *
+    omega
+
+/-- Each scan reads one fixed Boolean field per child. -/
+inductive Field where
+  | bit (b k : Bool)
+  | gap
+
+def Field.get (f : Field) (t : Table A) := match f with
+  | .bit b k => t.val.2.read b k
+  | .gap => t.val.2.gap
+
+def scan (u : Bool) (f : Field) : List (Table A) → Run Bool
+  | [] => ⟨u,1⟩
+  | t::ts =>
+    let z := scan u f ts
+    let b := f.get t
+    ⟨if u then b && z.val else b || z.val, 1+z.ticks⟩
+
+theorem scan_eq (u : Bool) (f : Field) (ts : List (Table A)) :
+    scan u f ts=⟨foldQ u ts f.get,ts.length+1⟩ := by
+  induction ts with
+  | nil => cases u <;> rfl
+  | cons t ts ih => rw [scan, ih]; cases u <;> simp [foldQ,Nat.add_comm]
+
+def row (c : Role) (r : Nat) (ts : List (Table A)) : Run Row :=
+  let a := scan (mode true c) (.bit true true) ts
+  let b := scan (mode true c) (.bit true false) ts
+  let d := scan (mode false c) (.bit false true) ts
+  let e := scan (mode false c) (.bit false false) ts
+  let someGap := scan false .gap ts
+  let everyGap := scan true .gap ts
+  let g := if r=0 then (a.val && !d.val) || (b.val && !e.val) else
+    match c with
+    | U => a.val && someGap.val
+    | E => !e.val && someGap.val
+    | C => everyGap.val
+  ⟨⟨a.val,b.val,d.val,e.val,g⟩,
+    1+a.ticks+b.ticks+d.ticks+e.ticks+someGap.ticks+everyGap.ticks⟩
+
+theorem row_eq (c : Role) (r : Nat) (ts : List (Table A)) :
+    row c r ts = ⟨stepRow c r ts,7+6*ts.length⟩ := by
+  simp only [row,scan_eq]
+  congr 1
+  omega
+
+def up : Word → Nat → Tree A → Run (Table A)
+  | [], _, t => ⟨.node (t.val,⟨true,false,true,false,false⟩) [],1⟩
+  | c::w, r, t =>
+    let ts := collect (up w (r-1)) t.kids
+    let z := row c r ts.val
+    ⟨.node (t.val,z.val) ts.val, 1+ts.ticks+z.ticks⟩
+
+def downPass : Word → Nat → Bits → Table A → Run (Tree (A × Bool))
+  | _, 0, p, t => ⟨.node (t.val.1,applyBits p t.val.2.top) [],1⟩
+  | [], _+1, p, t => ⟨.node (t.val.1,applyBits p false) [],1⟩
+  | c::w, r+1, p, t =>
+    let ts := collect (fun s => downPass w r (pass p c s.val.2.gap) s) t.kids
+    ⟨.node (t.val.1,false) ts.val,1+ts.ticks⟩
+
+def algorithm (w : Word) (r : Nat) (t : Tree A) : Run (Bool × Tree (A × Bool)) :=
+  let z := up w r t
+  let y := downPass w r (false,true) z.val
+  ⟨(z.val.val.2.gap,y.val),1+z.ticks+y.ticks⟩
+
+theorem up_spec (w : Word) (r : Nat) (t : Tree A) :
+    (up w r t).val=build w r t ∧ (up w r t).ticks ≤ 9*(nodes w t+edges w t) := by
+  induction w generalizing r t with
+  | nil => simp [up,build,nodes,edges]
+  | cons c w ih =>
+    have v := mapped t.kids (up w (r-1)) (build w (r-1)) (fun x => (ih _ x).1)
+    have b := paid t.kids (up w (r-1)) 9 (nodes w) (edges w) (fun x => (ih _ x).2)
+    simp only [up,build,v,row_eq,List.length_map,nodes,edges]
+    exact ⟨True.intro,by omega⟩
+
+theorem down_spec (w : Word) (r : Nat) (p : Bits) (t : Table A) :
+    (downPass w r p t).val=mark w r p t ∧ (downPass w r p t).ticks ≤ 2*(nodes w t+edges w t) := by
+  induction w generalizing r p t with
+  | nil => cases r <;> simp [downPass,mark,nodes,edges]
+  | cons c w ih =>
+    cases r with
+    | zero => simp [downPass,mark,nodes,edges]; omega
+    | succ r =>
+      let f := fun s : Table A => downPass w r (pass p c s.val.2.gap) s
+      let g := fun s : Table A => mark w r (pass p c s.val.2.gap) s
+      have v := mapped t.kids f g (fun x => (ih _ _ x).1)
+      have b := paid t.kids f 2 (nodes w) (edges w) (fun x => (ih _ _ x).2)
+      simp only [downPass,mark,nodes,edges]
+      exact ⟨congrArg (Tree.node (t.val.1,false)) v, by dsimp [f] at b; omega⟩
+
+theorem shape (w : Word) (r : Nat) (t : Tree A) :
+    nodes w (build w r t)=nodes w t ∧ edges w (build w r t)=edges w t := by
+  induction w generalizing r t with
+  | nil => simp [nodes,edges]
+  | cons c w ih =>
+    have n : nodes w ∘ build (A:=A) w (r-1) = nodes w := funext fun x => (ih _ x).1
+    have e : edges w ∘ build (A:=A) w (r-1) = edges w := funext fun x => (ih _ x).2
+    simp only [build,nodes,edges,Tree.kids,List.length_map,List.map_map,n,e,and_self]
+
+def inputSize (w : Word) (t : Tree A) := w.length+nodes w t+edges w t
+
+theorem solve_cost (w : Word) (r : Nat) (t : Tree A) :
+    (algorithm w r t).val=solve w r t ∧ (algorithm w r t).ticks ≤ 12*inputSize w t := by
+  obtain ⟨u,z⟩ := up_spec w r t
+  obtain ⟨d,s⟩ := down_spec w r (false,true) (build w r t)
+  rw [(shape w r t).1,(shape w r t).2] at s
+  have n : 0 < nodes w t := by cases w <;> simp [nodes] <;> omega
+  simp only [algorithm,solve,u,d,inputSize]
+  exact ⟨True.intro,by omega⟩
+
+/-- A true first bit reports a counterexample. At the cutoff the marked tree
+    contains the separating set, represented by prefix nodes. -/
+theorem linear_witness {G : Scope A} {w : Word} {t : Tree A} (r : Nat)
+    (h : Covers G w t) (hr : r ≤ w.length) :
+    let z := algorithm w r t
+    z.ticks ≤ 12*inputSize w t ∧
+    (z.val.1=true ↔ Can G w r) ∧
+    (∀ xs, xs.length=r → (Reads z.val.2 xs true ↔ Legal G xs ∧ (W w r).holds G xs)) ∧
+    (z.val.1=true → Gap G w ((W w r).holds G)) := by
+  obtain ⟨v,s⟩ := solve_cost w r t
+  obtain ⟨b,j,k,_⟩ := prefix_algorithm r h hr
+  dsimp only
+  rw [v]
+  exact ⟨s,b,j,k⟩
+
+theorem prefixLegal (r : Nat) {G : Scope A} {xs : List A} (h : Legal G xs) :
+    Legal G (xs.take r) := by
+  induction r generalizing G xs with
+  | zero => simp [Legal]
+  | succ r ih =>
+    cases xs with
+    | nil => exact h
+    | cons x xs => exact ⟨h.1,ih h.2⟩
+
+/-- Read a counterexample directly from the returned tree, independent of W. -/
+theorem returned {G : Scope A} {w : Word} {t : Tree A} (r : Nat)
+    (h : Covers G w t) (hr : r ≤ w.length) :
+    let z := algorithm w r t
+    z.ticks ≤ 12*inputSize w t ∧ (z.val.1=true ↔ Can G w r) ∧
+    (z.val.1=true ↔ Gap G w (fun xs => Reads z.val.2 (xs.take r) true)) := by
+  obtain ⟨s,b,j,k⟩ := linear_witness r h hr
+  refine ⟨s,b,fun p => ?_,fun g => b.mpr ⟨fun ys => Reads (algorithm w r t).val.2 ys true,g⟩⟩
+  have f (v : Bool) : run G w v (fun xs => Reads (algorithm w r t).val.2 (xs.take r) true)
+      ↔ run G w v ((W w r).holds G) := by
+    apply run_congr
+    intro xs m a
+    rw [j _ (by simp [m,hr]),and_iff_right (prefixLegal r a)]
+    exact (W w r).take G xs r (width_bound w r)
+  exact ⟨(f true).mpr (k p).1,mt (f false).mp (k p).2⟩
+end QP.Cost
+
+
 #print axioms QP.quant_congr
 #print axioms QP.mono
 #print axioms QP.congrPhi
@@ -2843,3 +3030,14 @@ end QP
 #print axioms QP.Plan.bad
 #print axioms QP.Plan.linear
 #print axioms QP.hard_tree
+#print axioms QP.Cost.mapped
+#print axioms QP.Cost.paid
+#print axioms QP.Cost.scan_eq
+#print axioms QP.Cost.row_eq
+#print axioms QP.Cost.up_spec
+#print axioms QP.Cost.down_spec
+#print axioms QP.Cost.shape
+#print axioms QP.Cost.solve_cost
+#print axioms QP.Cost.linear_witness
+#print axioms QP.Cost.prefixLegal
+#print axioms QP.Cost.returned

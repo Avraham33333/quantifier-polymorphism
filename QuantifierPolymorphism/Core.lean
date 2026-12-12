@@ -60,7 +60,7 @@ theorem allExists (G : Scope α) (n : Nat) (P : Target α) :
   induction n generalizing G P with
   | zero => simp [Phi, Legal]
   | succ n ih =>
-    simp only [List.replicate_succ, Phi, quant, Bool.false_eq_true, if_false, ih]
+    simp only [List.replicate_succ, Phi, quant, Bool.false_eq_true, ite_false, ih]
     constructor
     · rintro ⟨x,h,p,hp,hl,hP⟩
       exact ⟨x::p, by simp [hp], ⟨h,hl⟩,hP⟩
@@ -178,7 +178,7 @@ theorem uniform_preservation (G : Scope α) (m : Nat) :
       have f (x) (hx : G [] x) := ih (down G x) (tailP P x)
         (fun i hi => (ser_succ _ _).mp (h (i+1) (by simpa using hi)) x hx)
       obtain ⟨x,hx⟩ := (ser_zero _).mp (h 0 (by simp))
-      cases c <;> simp only [Gap,run_cons,quant,mode,if_true,Bool.false_eq_true,if_false] at *
+      cases c <;> simp only [Gap,run_cons,quant,mode,ite_true,Bool.false_eq_true,ite_false] at *
         <;> grind
 
 theorem scenario {X S : Type} (A B : X → S → Prop) :

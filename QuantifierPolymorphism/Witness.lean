@@ -115,8 +115,8 @@ theorem d_of_gap {G : Scope α} {w : Word} {r : Nat} {P : Target α}
   | zero =>
     rw [atZero]
     by_cases b : P []
-    · left; simpa [constP,b] using h
-    · right; simpa [constP,b] using h
+    · left; unfold constP; simpa [b] using h
+    · right; unfold constP; simpa [b] using h
   | succ r ih =>
     cases w with
     | nil => simp [Gap] at h
@@ -129,7 +129,7 @@ theorem d_of_gap {G : Scope α} {w : Word} {r : Nat} {P : Target α}
       | U =>
         rw [D,Test.holds,closed_eval]
         refine ⟨gap_up a, ?_⟩
-        simp only [run_cons,mode,quant,if_true,Classical.not_forall,not_imp] at b
+        simp only [run_cons,mode,quant,ite_true,Classical.not_forall] at b
         obtain ⟨x,hx,no⟩ := b
         exact ⟨x,hx,sub x ⟨a x hx,no⟩⟩
       | E =>
@@ -147,7 +147,7 @@ theorem gap_of_d {G : Scope α} {w : Word} {r : Nat}
     change Gap G w (constP ((sameBit true w).holds G))
     rw [bit_eval]
     rw [atZero] at h
-    simp only [Bool.true_eq, eq_self] at *
+    simp only [eq_self] at *
     by_cases b : Gap G w (constP True)
     · simp [b]
     · simpa [b] using h.resolve_left b

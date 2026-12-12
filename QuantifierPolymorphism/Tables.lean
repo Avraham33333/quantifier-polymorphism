@@ -23,7 +23,7 @@ theorem foldQ_ok (u : Bool) (ts : List B) (p : B → Bool) (G : A → Prop)
     (q : A → Prop) (v : B → A) (e : ∀ x, G x ↔ ∃ s ∈ ts, v s=x)
     (h : ∀ s ∈ ts, p s=true ↔ q (v s)) :
     foldQ u ts p=true ↔ quant u G q := by
-  cases u <;> simp only [foldQ,quant,if_true,Bool.false_eq_true,if_false,
+  cases u <;> simp only [foldQ,quant,ite_true,Bool.false_eq_true,ite_false,
     List.all_eq_true,List.any_eq_true]
   · constructor
     · rintro ⟨s,hs,g⟩; exact ⟨_,(e _).mpr ⟨_,hs,rfl⟩,(h _ hs).mp g⟩
@@ -88,14 +88,14 @@ theorem row_ok (c : Role) (w : Word) (r : Nat) (G : Scope A) (ts : List (Table A
   · intro b k; cases b <;> cases k <;> exact f _ _
   · have a := m false
     have b := m true
-    simp only [foldQ,Bool.false_eq_true,if_false,if_true] at a b
+    simp only [foldQ,Bool.false_eq_true,ite_false,ite_true] at a b
     cases r with
     | zero =>
-      simp only [stepRow,if_true,D,sameBit,Test.holds,Bool.or_eq_true,Bool.and_eq_true,
+      simp only [stepRow,ite_true,D,sameBit,Test.holds,Bool.or_eq_true,Bool.and_eq_true,
         Bool.not_eq_true',Bool.eq_false_iff,ne_eq,f]
     | succ r =>
       simp only [Nat.succ_sub_one] at a b
-      cases c <;> simp only [stepRow,Nat.succ_ne_zero,if_false,D,Test.holds,
+      cases c <;> simp only [stepRow,Nat.succ_ne_zero,ite_false,D,Test.holds,
         Bool.and_eq_true,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,f,a,b]
 
 @[simp] theorem build_val (w : Word) (r : Nat) (t : Tree A) : (build w r t).val.1=t.val := by
@@ -105,7 +105,7 @@ theorem build_ok {w : Word} {G : Scope A} {t : Tree A} (r : Nat) (h : Covers G w
   induction w generalizing G r t with
   | nil =>
     cases r <;> simp [Checked,build,Tree.val,Row.ok,Row.read,D,Test.holds,sameBit,
-      closed,constP] <;> intros <;> split <;> simp
+      closed] <;> intros <;> split <;> simp
   | cons c w ih =>
     rw [Covers] at h
     have e (x) : G [] x ↔ ∃ s ∈ t.kids.map (build w (r-1)), s.val.1=x := by

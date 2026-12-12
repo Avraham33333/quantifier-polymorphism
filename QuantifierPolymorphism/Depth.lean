@@ -111,7 +111,7 @@ theorem sharpD {G : Scope α} {w : Word} {P : Target α} (g : Gap G w P) :
       | U =>
         rw [D,Test.holds,closed_eval]
         refine ⟨gap_up a, ?_⟩
-        simp only [run_cons,mode,quant,if_true,Classical.not_forall,not_imp] at b
+        simp only [run_cons,mode,quant,ite_true,Classical.not_forall] at b
         obtain ⟨x,hx,no⟩ := b
         exact ⟨x,hx,ih (G:=down G x) (P:=tailP P x) ⟨a x hx,no⟩⟩
       | E =>

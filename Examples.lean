@@ -1,4 +1,5 @@
 import QuantifierPolymorphism
+import Paper.Cost
 
 /-! Small executable checks of the running examples. The general proofs are
 in the imported modules. A failed check makes this file fail to compile. -/
@@ -31,3 +32,13 @@ def marksZero : Label Nat → Bool
 #guard !separates (base .first) (gadget .first triangle) marksZero
 #guard (solve (base .first) 1 (gadget .first triangle)).1
 end Demo
+
+namespace Checks
+open QP QP.Role
+#guard (Cost.algorithm [E,U,C] 0 Demo.exampleTree).val.1 == false
+#guard (Cost.algorithm [E,U,C] 1 Demo.exampleTree).val.1
+#guard (Cost.algorithm [E,U,C] 1 Demo.exampleTree).val.2.kids.map (fun s => s.val.2) == [true,false]
+#guard (Cost.algorithm [C] 1 (Tree.node 0 [])).val.1
+#guard (Cost.algorithm [] 0 (Tree.node 0 [])).val.1 == false
+#guard (Cost.algorithm [E,U,C] 1 Demo.exampleTree).ticks ≤ 12*Cost.inputSize [E,U,C] Demo.exampleTree
+end Checks

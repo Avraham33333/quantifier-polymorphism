@@ -42,7 +42,7 @@ theorem test_side (w : Word) (b : Bool) (t : Tree A) (c : Role) (p : A → Bool)
     test (c::w) b t p=b ↔
     if mode b c=b then ∀ u∈t.kids, test w b u p=b else ∃ u∈t.kids, test w b u p=b := by
   cases c <;> cases b <;> simp [test,mode,foldQ,List.all_eq_true,List.any_eq_true,
-    Classical.not_forall]
+]
 
 theorem pure_labels {b : Bool} {w : Word} (t : Tree A) (p : A → Bool) (h : pureBlock b w) :
     test w b t p=b ↔ ∀ x ∈ labels w t, p x=b := by
@@ -50,7 +50,7 @@ theorem pure_labels {b : Bool} {w : Word} (t : Tree A) (p : A → Bool) (h : pur
   | nil => simp [test,labels]
   | cons c w ih =>
     simp [pureBlock] at h
-    rw [test_side,if_pos h.1]
+    rw [test_side,ite_eq_left h.1]
     simp only [labels,List.mem_flatMap,ih _ h.2]
     exact ⟨fun f _ ⟨s,j,i⟩ => f s j _ i,fun f s j x i => f x ⟨s,j,i⟩⟩
 
@@ -67,7 +67,7 @@ theorem alternatives {b : Bool} {w : Word} (t : Tree A) (p : A → Bool) (h : bl
       simp [cones,e,pure_labels t p k]
     · have h' : block b w := by
         cases b <;> simp [block,LAlt,RAlt,sub2] at * <;> grind
-      rw [test_side,if_neg e,cones,if_neg e]
+      rw [test_side,ite_eq_right e,cones,ite_eq_right e]
       simp only [ih _ h',List.mem_flatMap]
       constructor
       · rintro ⟨s,j,l,i,u⟩; exact ⟨l,⟨s,j,i⟩,u⟩
@@ -81,7 +81,7 @@ theorem tmono {b : Bool} {w : Word} {t : Tree A} {p q : A → Bool}
     have aux (s) (hs : s∈t.kids) :=
       ih (t:=s) (fun x hx => h x (List.mem_flatMap.mpr ⟨s,hs,hx⟩))
     rw [test_side] at g ⊢
-    split <;> rename_i h' <;> simp only [h',if_true,if_false] at g
+    split <;> rename_i h' <;> simp only [h',ite_true,ite_false] at g
     · exact fun s hs => aux s hs (g s hs)
     · obtain ⟨s,j,i⟩ := g; exact ⟨s,j,aux s j i⟩
 
@@ -129,7 +129,7 @@ theorem easy_decision {G : Scope A} {w : Word} {t : Tree A} (hc : Covers G w t)
     constructor
     · rintro (l|l) <;> exact ⟨_,l⟩
     · rintro ⟨p,g⟩
-      simp only [sep_ok hc,finalP,Bool.false_eq_true] at *
+      simp only [sep_ok hc,Bool.false_eq_true] at *
       exact constants u g
 
 theorem bounded {B : Type} {f g : B → Nat} (ts : List B)

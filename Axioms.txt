@@ -1,207 +1,294 @@
-Lean 4.19.0
-Generated with #print axioms for all 204 named theorems.
-
-QP.quant_congr    propext, Classical.choice, Quot.sound
-QP.mono    propext
-QP.congrPhi    propext
-QP.duality    propext, Classical.choice, Quot.sound
-QP.allExists    propext, Classical.choice, Quot.sound
-QP.allForall    propext, Classical.choice, Quot.sound
-QP.run_nil    none
-QP.run_cons    none
-QP.nested_mono    propext
-QP.run_congr    propext
-QP.ser_zero    propext, Quot.sound
-QP.ser_succ    propext, Classical.choice, Quot.sound
-QP.local_preservation    propext, Classical.choice, Quot.sound
-QP.uniform_preservation    propext, Classical.choice, Quot.sound
-QP.scenario    none
-QP.Open.take    propext, Quot.sound
-QP.closed_eval    propext, Classical.choice, Quot.sound
-QP.width_bound    propext
-QP.gap_up    propext
-QP.gap_down    propext
-QP.bit_eval    propext, Classical.choice, Quot.sound
-QP.atZero    propext, Classical.choice, Quot.sound
-QP.d_of_gap    propext, Classical.choice, Quot.sound
-QP.gap_of_d    propext, Classical.choice, Quot.sound
-QP.fixed_pair    propext, Classical.choice, Quot.sound
-QP.closed_size    propext
-QP.weight_pos    propext, Quot.sound
-QP.d_size    propext, Quot.sound
-QP.w_size    propext, Quot.sound
-QP.depth_pos    propext, Classical.choice, Quot.sound
-QP.depth_start    propext, Classical.choice, Quot.sound
-QP.sub1    propext
-QP.sub2    propext, Quot.sound
-QP.sub3    propext, Quot.sound
-QP.triple_iff    propext, Classical.choice, Quot.sound
-QP.agree_noC    propext, Quot.sound
-QP.top_case    propext, Quot.sound
-QP.forced_false    propext, Quot.sound
-QP.constants    propext, Classical.choice, Quot.sound
-QP.sharpD    propext, Classical.choice, Quot.sound
-QP.least_upper    propext, Classical.choice, Quot.sound
-QP.down_node    none
-QP.force_legal    propext
-QP.force_run    propext
-QP.fork_run    propext, Quot.sound
-QP.path_cons    propext
-QP.line_legal    propext
-QP.line_run    propext
-QP.deadScope    propext, Quot.sound
-QP.kill    propext, Quot.sound
-QP.switches    propext, Classical.choice, Quot.sound
-QP.any_switch    propext, Classical.choice, Quot.sound
-QP.clash_zero    propext, Classical.choice, Quot.sound
-QP.clash    propext, Classical.choice, Quot.sound
-QP.least_support    propext, Classical.choice, Quot.sound
-QP.merge_cover    propext, Quot.sound
-QP.merge_use    propext, Quot.sound
-QP.hard_up    none
-QP.coverage    propext, Classical.choice, Quot.sound
-QP.minimum    propext, Classical.choice, Quot.sound
-QP.noLeft    propext, Classical.choice, Quot.sound
-QP.chain_run    propext, Classical.choice, Quot.sound
-QP.fits_gap    propext, Classical.choice, Quot.sound
-QP.pad    propext, Classical.choice, Quot.sound
-QP.Padding.sizes    propext
-QP.Padding.play_eq    propext, Classical.choice, Quot.sound
-QP.Padding.gap_eq    propext, Classical.choice, Quot.sound
-QP.play_dual    propext, Classical.choice, Quot.sound
-QP.fits_dual    propext, Classical.choice, Quot.sound
-QP.FO.symmetry    propext, Quot.sound
-QP.Small.allV    none
-QP.Small.exV    propext, Classical.choice, Quot.sound
-QP.Small.baseGap    propext, Classical.choice, Quot.sound
-QP.Small.obstruction    propext, Classical.choice, Quot.sound
-QP.unary_boundary    propext, Classical.choice, Quot.sound
-QP.scenario_full    propext, Quot.sound
-QP.conditional    propext, Classical.choice, Quot.sound
-QP.planning    propext, Classical.choice, Quot.sound
-QP.conditioned    propext, Classical.choice, Quot.sound
-QP.tailSerial    propext, Classical.choice, Quot.sound
-QP.complete    propext, Classical.choice, Quot.sound
-QP.reuse    propext, Classical.choice, Quot.sound
-QP.deletion    propext, Quot.sound
-QP.constant_uniform    propext, Classical.choice, Quot.sound
-QP.mnil    none
-QP.mcons    propext
-QP.mm    propext, Classical.choice, Quot.sound
-QP.reach_cons    propext, Quot.sound
-QP.sign_cons    propext, Classical.choice, Quot.sound
-QP.pure_eval    propext, Classical.choice, Quot.sound
-QP.canonical    propext, Classical.choice, Quot.sound
-QP.easy_alt    propext, Classical.choice, Quot.sound
-QP.easy_constant    propext, Classical.choice, Quot.sound
-QP.lift_val    none
-QP.path_ok    propext, Quot.sound
-QP.atom_ok    propext, Quot.sound
-QP.translate_ok    propext, Classical.choice, Quot.sound
-QP.gapFO_ok    propext, Classical.choice, Quot.sound
-QP.positive    propext, Classical.choice, Quot.sound
-QP.easy_def    propext, Classical.choice, Quot.sound
-QP.split_neg    propext, Classical.choice, Quot.sound
-QP.pullTag    none
-QP.q0false    propext, Quot.sound
-QP.q0true    propext, Quot.sound
-QP.q1false    propext, Quot.sound
-QP.q1true    propext, Quot.sound
-QP.q2false    propext, Quot.sound
-QP.q2true    propext, Quot.sound
-QP.q3false    propext, Quot.sound
-QP.q3true    propext, Quot.sound
-QP.q4false    propext, Quot.sound
-QP.q4true    propext, Quot.sound
-QP.q5false    propext, Quot.sound
-QP.q5true    propext, Quot.sound
-QP.q6false    propext, Quot.sound
-QP.q6true    propext, Quot.sound
-QP.q7false    propext, Quot.sound
-QP.q7true    propext, Quot.sound
-QP.q8false    propext, Quot.sound
-QP.q8true    propext, Quot.sound
-QP.q9false    propext, Quot.sound
-QP.q9true    propext, Quot.sound
-QP.q10false    propext, Quot.sound
-QP.q10true    propext, Quot.sound
-QP.q11false    propext, Quot.sound
-QP.q11true    propext, Quot.sound
-QP.q12false    propext, Quot.sound
-QP.q12true    propext, Quot.sound
-QP.q13false    propext, Quot.sound
-QP.q13true    propext, Quot.sound
-QP.q14false    propext, Quot.sound
-QP.q14true    propext, Quot.sound
-QP.reduction    propext, Quot.sound
-QP.hard_reduction    propext, Classical.choice, Quot.sound
-QP.split_reduction    propext, Classical.choice, Quot.sound
-QP.fin_enum    propext
-QP.prod_enum    propext, Quot.sound
-QP.frame_enum    propext, Quot.sound
-QP.unroll    propext, Quot.sound
-QP.frame_gap    propext, Classical.choice, Quot.sound
-QP.Ring.inc_eq    propext, Classical.choice, Quot.sound
-QP.Ring.colors    propext, Classical.choice, Quot.sound
-QP.Ring.parity    propext, Classical.choice, Quot.sound
-QP.Game.Good.flip    propext, Classical.choice, Quot.sound
-QP.Game.largest    propext, Classical.choice, Quot.sound
-QP.Game.reply    propext, Classical.choice, Quot.sound
-QP.Game.extend    propext, Classical.choice, Quot.sound
-QP.Game.atoms    propext, Classical.choice, Quot.sound
-QP.Game.layer    propext, Quot.sound
-QP.Game.transfer    propext, Classical.choice, Quot.sound
-QP.Game.stepScale    propext, Quot.sound
-QP.Game.large    propext, Quot.sound
-QP.Game.matchVar    propext, Classical.choice, Quot.sound
-QP.Game.compareFO    propext, Classical.choice, Quot.sound
-QP.Game.initial    propext, Classical.choice, Quot.sound
-QP.Game.negative    propext, Classical.choice, Quot.sound
-QP.finite_boundary    propext, Classical.choice, Quot.sound
-QP.foldQ_ok    propext, Quot.sound
-QP.Checked.row    none
-QP.row_ok    propext, Quot.sound
-QP.build_val    none
-QP.build_ok    propext, Quot.sound
-QP.compose    none
-QP.mark_val    none
-QP.mark_ok    propext, Classical.choice, Quot.sound
-QP.overhead    propext, Quot.sound
-QP.prefix_algorithm    propext, Classical.choice, Quot.sound
-QP.sat    propext, Quot.sound
-QP.sep_ok    propext, Quot.sound
-QP.test_side    propext, Classical.choice, Quot.sound
-QP.pure_labels    propext, Classical.choice, Quot.sound
-QP.alternatives    propext, Classical.choice, Quot.sound
-QP.tmono    propext, Classical.choice, Quot.sound
-QP.sep_side    propext
-QP.scan_ok    propext, Classical.choice, Quot.sound
-QP.easy_decision    propext, Classical.choice, Quot.sound
-QP.bounded    propext
-QP.below_sum    propext, Quot.sound
-QP.label_bound    propext, Quot.sound
-QP.cone_bounds    propext, Quot.sound
-QP.certifies    propext, Classical.choice, Quot.sound
-QP.polynomial    propext, Quot.sound
-QP.final_value    propext, Classical.choice, Quot.sound
-QP.unique_child    propext, Quot.sound
-QP.covered    propext, Quot.sound
-QP.map_inj    propext, Quot.sound
-QP.Gadget.proper    propext, Quot.sound
-QP.Gadget.realizes    propext, Classical.choice, Quot.sound
-QP.Gadget.base_split    propext, Classical.choice, Quot.sound
-QP.Gadget.sum_constant    propext
-QP.Gadget.zero_total    propext
-QP.Gadget.one_dead    propext, Quot.sound
-QP.Gadget.linear    propext, Quot.sound
-QP.dual_test    propext, Classical.choice, Quot.sound
-QP.dual_bad    propext, Classical.choice, Quot.sound
-QP.dual_proper    propext, Quot.sound
-QP.dual_nodes    propext, Quot.sound
-QP.Plan.exists_plan    none
-QP.Plan.same_val    none
-QP.Plan.proper    propext, Quot.sound
-QP.Plan.preserves    propext, Quot.sound
-QP.Plan.bad    propext, Quot.sound
-QP.Plan.linear    propext, Quot.sound
-QP.hard_tree    propext, Classical.choice, Quot.sound
+'QP.quant_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.mono' depends on axioms: [propext]
+'QP.congrPhi' depends on axioms: [propext]
+'QP.duality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.allExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.allForall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.run_nil' does not depend on any axioms
+'QP.run_cons' does not depend on any axioms
+'QP.nested_mono' depends on axioms: [propext]
+'QP.run_congr' depends on axioms: [propext]
+'QP.ser_zero' depends on axioms: [propext, Quot.sound]
+'QP.ser_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.local_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.uniform_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.scenario' does not depend on any axioms
+'QP.Open.take' depends on axioms: [propext, Quot.sound]
+'QP.closed_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.width_bound' depends on axioms: [propext, Quot.sound]
+'QP.gap_up' depends on axioms: [propext]
+'QP.gap_down' depends on axioms: [propext]
+'QP.bit_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.atZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.d_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.gap_of_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.fixed_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.closed_size' depends on axioms: [propext]
+'QP.weight_pos' depends on axioms: [propext, Quot.sound]
+'QP.d_size' depends on axioms: [propext, Quot.sound]
+'QP.w_size' depends on axioms: [propext, Quot.sound]
+'QP.depth_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.depth_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.sub1' depends on axioms: [propext]
+'QP.sub2' depends on axioms: [propext, Quot.sound]
+'QP.sub3' depends on axioms: [propext, Quot.sound]
+'QP.triple_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.agree_noC' depends on axioms: [propext, Quot.sound]
+'QP.top_case' depends on axioms: [propext, Quot.sound]
+'QP.forced_false' depends on axioms: [propext, Quot.sound]
+'QP.constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.sharpD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.least_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.down_node' does not depend on any axioms
+'QP.force_legal' depends on axioms: [propext]
+'QP.force_run' depends on axioms: [propext]
+'QP.fork_run' depends on axioms: [propext, Quot.sound]
+'QP.path_cons' depends on axioms: [propext]
+'QP.line_legal' depends on axioms: [propext]
+'QP.line_run' depends on axioms: [propext]
+'QP.deadScope' depends on axioms: [propext, Quot.sound]
+'QP.kill' depends on axioms: [propext, Quot.sound]
+'QP.switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.any_switch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.clash_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.clash' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.least_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.merge_cover' depends on axioms: [propext, Quot.sound]
+'QP.merge_use' depends on axioms: [propext, Quot.sound]
+'QP.hard_up' does not depend on any axioms
+'QP.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.noLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.chain_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.fits_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Padding.sizes' depends on axioms: [propext]
+'QP.Padding.play_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Padding.gap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.play_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.fits_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.FO.symmetry' depends on axioms: [propext, Quot.sound]
+'QP.Small.allV' does not depend on any axioms
+'QP.Small.exV' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Small.baseGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Small.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.unary_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.scenario_full' depends on axioms: [propext, Quot.sound]
+'QP.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.planning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.conditioned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.tailSerial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.reuse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.deletion' depends on axioms: [propext, Quot.sound]
+'QP.constant_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.mnil' depends on axioms: [propext]
+'QP.mcons' depends on axioms: [propext]
+'QP.mm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.reach_cons' depends on axioms: [propext, Quot.sound]
+'QP.sign_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.pure_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.easy_alt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.easy_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.lift_val' does not depend on any axioms
+'QP.path_ok' depends on axioms: [propext, Quot.sound]
+'QP.atom_ok' depends on axioms: [propext, Quot.sound]
+'QP.translate_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.gapFO_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.easy_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.split_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.pullTag' does not depend on any axioms
+'QP.q0false' depends on axioms: [propext, Quot.sound]
+'QP.q0true' depends on axioms: [propext, Quot.sound]
+'QP.q1false' depends on axioms: [propext, Quot.sound]
+'QP.q1true' depends on axioms: [propext, Quot.sound]
+'QP.q2false' depends on axioms: [propext, Quot.sound]
+'QP.q2true' depends on axioms: [propext, Quot.sound]
+'QP.q3false' depends on axioms: [propext, Quot.sound]
+'QP.q3true' depends on axioms: [propext, Quot.sound]
+'QP.q4false' depends on axioms: [propext, Quot.sound]
+'QP.q4true' depends on axioms: [propext, Quot.sound]
+'QP.q5false' depends on axioms: [propext, Quot.sound]
+'QP.q5true' depends on axioms: [propext, Quot.sound]
+'QP.q6false' depends on axioms: [propext, Quot.sound]
+'QP.q6true' depends on axioms: [propext, Quot.sound]
+'QP.q7false' depends on axioms: [propext, Quot.sound]
+'QP.q7true' depends on axioms: [propext, Quot.sound]
+'QP.q8false' depends on axioms: [propext, Quot.sound]
+'QP.q8true' depends on axioms: [propext, Quot.sound]
+'QP.q9false' depends on axioms: [propext, Quot.sound]
+'QP.q9true' depends on axioms: [propext, Quot.sound]
+'QP.q10false' depends on axioms: [propext, Quot.sound]
+'QP.q10true' depends on axioms: [propext, Quot.sound]
+'QP.q11false' depends on axioms: [propext, Quot.sound]
+'QP.q11true' depends on axioms: [propext, Quot.sound]
+'QP.q12false' depends on axioms: [propext, Quot.sound]
+'QP.q12true' depends on axioms: [propext, Quot.sound]
+'QP.q13false' depends on axioms: [propext, Quot.sound]
+'QP.q13true' depends on axioms: [propext, Quot.sound]
+'QP.q14false' depends on axioms: [propext, Quot.sound]
+'QP.q14true' depends on axioms: [propext, Quot.sound]
+'QP.reduction' depends on axioms: [propext, Quot.sound]
+'QP.hard_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.split_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.fin_enum' depends on axioms: [propext]
+'QP.prod_enum' depends on axioms: [propext, Quot.sound]
+'QP.frame_enum' depends on axioms: [propext, Quot.sound]
+'QP.unroll' depends on axioms: [propext, Quot.sound]
+'QP.frame_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Ring.inc_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Ring.colors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Ring.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.Good.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.largest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.reply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.atoms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.layer' depends on axioms: [propext, Quot.sound]
+'QP.Game.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.stepScale' depends on axioms: [propext, Quot.sound]
+'QP.Game.large' depends on axioms: [propext, Quot.sound]
+'QP.Game.matchVar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.compareFO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Game.negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.finite_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.foldQ_ok' depends on axioms: [propext, Quot.sound]
+'QP.Checked.row' does not depend on any axioms
+'QP.row_ok' depends on axioms: [propext, Quot.sound]
+'QP.build_val' does not depend on any axioms
+'QP.build_ok' depends on axioms: [propext, Quot.sound]
+'QP.compose' does not depend on any axioms
+'QP.mark_val' does not depend on any axioms
+'QP.mark_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.overhead' depends on axioms: [propext, Quot.sound]
+'QP.prefix_algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.sat' depends on axioms: [propext, Quot.sound]
+'QP.sep_ok' depends on axioms: [propext, Quot.sound]
+'QP.test_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.pure_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.alternatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.tmono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.sep_side' depends on axioms: [propext]
+'QP.scan_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.easy_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.bounded' depends on axioms: [propext, Quot.sound]
+'QP.below_sum' depends on axioms: [propext, Quot.sound]
+'QP.label_bound' depends on axioms: [propext, Quot.sound]
+'QP.cone_bounds' depends on axioms: [propext, Quot.sound]
+'QP.certifies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.polynomial' depends on axioms: [propext, Quot.sound]
+'QP.final_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.unique_child' depends on axioms: [propext, Quot.sound]
+'QP.covered' depends on axioms: [propext, Quot.sound]
+'QP.map_inj' depends on axioms: [propext, Quot.sound]
+'QP.Gadget.proper' depends on axioms: [propext, Quot.sound]
+'QP.Gadget.realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Gadget.base_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Gadget.sum_constant' depends on axioms: [propext]
+'QP.Gadget.zero_total' depends on axioms: [propext]
+'QP.Gadget.one_dead' depends on axioms: [propext, Quot.sound]
+'QP.Gadget.linear' depends on axioms: [propext, Quot.sound]
+'QP.dual_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.dual_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.dual_proper' depends on axioms: [propext, Quot.sound]
+'QP.dual_nodes' depends on axioms: [propext, Quot.sound]
+'QP.Plan.exists_plan' does not depend on any axioms
+'QP.Plan.same_val' does not depend on any axioms
+'QP.Plan.proper' depends on axioms: [propext, Quot.sound]
+'QP.Plan.preserves' depends on axioms: [propext, Quot.sound]
+'QP.Plan.bad' depends on axioms: [propext, Quot.sound]
+'QP.Plan.linear' depends on axioms: [propext, Quot.sound]
+'QP.hard_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Cost.mapped' depends on axioms: [propext]
+'QP.Cost.paid' depends on axioms: [propext, Quot.sound]
+'QP.Cost.scan_eq' depends on axioms: [propext]
+'QP.Cost.row_eq' depends on axioms: [propext, Quot.sound]
+'QP.Cost.up_spec' depends on axioms: [propext, Quot.sound]
+'QP.Cost.down_spec' depends on axioms: [propext, Quot.sound]
+'QP.Cost.shape' depends on axioms: [propext, Quot.sound]
+'QP.Cost.solve_cost' depends on axioms: [propext, Quot.sound]
+'QP.Cost.linear_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QP.Cost.prefixLegal' does not depend on any axioms
+'QP.Cost.returned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.readVal' does not depend on any axioms
+'Verification.code_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.query_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.modal_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.send' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.paint_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.inNP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GuardLanguage.bindScope' depends on axioms: [propext, Quot.sound]
+'GuardLanguage.call_ok' depends on axioms: [propext, Quot.sound]
+'GuardLanguage.closed_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GuardLanguage.open_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GuardLanguage.witness_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GuardLanguage.atPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GuardLanguage.uniformFO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.forbidden_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.easy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.dual_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.totalRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.bothSides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.splitEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.truthOk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.hit_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.norm_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.move_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.net_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.net_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.conj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.agree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.arrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.next_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.unfolded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.inflate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.tree_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.hardOnTrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.inCoNP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.sole' depends on axioms: [propext]
+'Verification.next_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.sends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.sendsStops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.firstEncodes' depends on axioms: [propext, Quot.sound]
+'Verification.hardness_one_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.name_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.readTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.sameGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.tableMeaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.onlyOne' depends on axioms: [propext]
+'Verification.stopCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.decoded_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.bothAnswers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.sample_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.promised_examples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Illustrations.placement' depends on axioms: [propext, Quot.sound]
+'Verification.matchTests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.finalValues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verification.machineBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Illustrations.intermediate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Illustrations.extremes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustering.enumerate4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustering.enumerate3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustering.rectangle_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustering.line_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustering.conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustering.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clustering.change_only_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DescriptiveComplexity.setSplitting_NP_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DescriptiveComplexity.mem_NP_iff_le_ntmAccept' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept' depends on axioms: [propext, Classical.choice, Quot.sound]

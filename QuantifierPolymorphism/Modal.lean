@@ -58,7 +58,7 @@ theorem pure_eval (R : Rel A) (w : Word) (b : Bool) (x : A) (P : A → Prop)
   | cons c w ih =>
     simp [pureBlock] at h
     rw [sign_cons,h.1]
-    simp only [quant,beq_self_eq_true,if_true,List.length_cons,reach_cons,ih _ h.2]
+    simp only [quant,beq_self_eq_true,ite_true,List.length_cons,reach_cons,ih _ h.2]
     constructor
     · rintro k z ⟨y,r,t⟩; exact k y r z t
     · exact fun k y r z t => k z ⟨y,r,t⟩
@@ -76,18 +76,18 @@ theorem canonical (R : Rel A) (w : Word) (b : Bool) (x : A) (P : A → Prop)
         intro d hd
         cases b <;> cases c <;> cases d <;>
           simp [block,mode,LAlt,RAlt,sub2] at * <;> grind
-      rw [lengthBlock,if_pos e]
+      rw [lengthBlock,ite_eq_left e]
       refine ⟨x,(pure_eval _ _ _ _ _ p).mpr ?_,(pure_eval _ _ _ _ _ p).mp g⟩
       intro z hz; cases b <;> simp_all [sign]
     · have h' : block b w := by
         cases b <;> simp [block,LAlt,RAlt,sub2] at * <;> grind
       rw [sign_cons] at g
-      simp only [quant,beq_iff_eq,e,if_false] at g
+      simp only [quant,beq_iff_eq,e,ite_false] at g
       obtain ⟨y,r,gy⟩ := g
       obtain ⟨v,k,l⟩ := ih y h' gy
-      rw [lengthBlock,if_neg e]
+      rw [lengthBlock,ite_eq_right e]
       refine ⟨v,?_,l⟩
-      rw [sign_cons]; simp only [quant,beq_iff_eq,e,if_false]
+      rw [sign_cons]; simp only [quant,beq_iff_eq,e,ite_false]
       exact ⟨y,r,k⟩
 
 theorem easy_alt (R : Rel A) (w : Word) (b : Bool) (x : A) (h : block b w) :

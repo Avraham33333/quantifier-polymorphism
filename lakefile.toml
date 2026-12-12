@@ -1,6 +1,14 @@
 name = "quantifier_polymorphism"
-version = "1.0.0"
-defaultTargets = ["QuantifierPolymorphism"]
+version = "2.0.0"
+defaultTargets = ["Paper"]
+
+[[require]]
+name = "descriptive-complexity"
+git = "https://github.com/PierreSenellart/descriptive-complexity.git"
+rev = "19bdd9812629150f53a5e6a3f918462e2c99a0a7"
 
 [[lean_lib]]
 name = "QuantifierPolymorphism"
+
+[[lean_lib]]
+name = "Paper"
